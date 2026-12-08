@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드 | 오늘의 품절·실전꿀팁 포털</title>
+  <meta name="description" content="단순 차단을 넘어선 현대적 보안 전략. 직장인과 실무자가 꼭 알아야 할 비즈니스 연속성 확보 및 리스크 관리 가이드.">
+  <script>(function() {
+  try {
+    var saved = localStorage.getItem('auto_blog_theme_v1');
+    var preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && preferDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();</script>
+  <style>:root {
+  --bg:#f8fafc; --card:#ffffff; --card-alt:#f8fafc; --text:#0f172a; --muted:#475569;
+  --accent:#2563eb; --accent-hover:#1d4ed8; --border:#e2e8f0; --input-bg:#ffffff;
+  --input-border:#cbd5e1; --chip-bg:#f8fafc; --chip-text:#334155;
+  --tag-bg:#eff6ff; --tag-text:#1d4ed8; --cat-bg:#e0e7ff; --cat-text:#3730a3;
+  --tldr-bg:#f0f9ff; --tldr-border:#bae6fd; --tldr-title:#0369a1;
+  --chk-bg:#f0fdf4; --chk-border:#bbf7d0; --chk-title:#166534;
+  --tool-bg:linear-gradient(135deg,#f8fafc,#eff6ff); --tool-border:#bfdbfe;
+  --aff-bg:linear-gradient(135deg,#eff6ff,#f8fafc); --aff-border:#bfdbfe;
+  --header-bg:#0f172a; --table-th:#f1f5f9;
+}
+html[data-theme="dark"] {
+  --bg:#0b1120; --card:#111827; --card-alt:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+  --accent:#3b82f6; --accent-hover:#60a5fa; --border:#1f2937; --input-bg:#0f172a;
+  --input-border:#334155; --chip-bg:#1e293b; --chip-text:#cbd5e1;
+  --tag-bg:#1e3a8a; --tag-text:#bfdbfe; --cat-bg:#312e81; --cat-text:#c7d2fe;
+  --tldr-bg:#0c2239; --tldr-border:#1d4ed8; --tldr-title:#7dd3fc;
+  --chk-bg:#052e16; --chk-border:#166534; --chk-title:#86efac;
+  --tool-bg:linear-gradient(135deg,#111827,#172554); --tool-border:#1e40af;
+  --aff-bg:linear-gradient(135deg,#172554,#111827); --aff-border:#1d4ed8;
+  --header-bg:#020617; --table-th:#1e293b;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .2s,color .2s; }
+.progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
+header { background:var(--header-bg); color:#fff; padding:20px 16px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.wrap { max-width:840px; margin:0 auto; padding:0 16px; }
+header .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:16px; }
+header .header-actions { display:flex; align-items:center; gap:8px; }
+header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
+header .home-pill, .theme-btn { font-size:.84rem; font-weight:600; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; cursor:pointer; transition:.15s; }
+header .home-pill:hover, .theme-btn:hover { background:rgba(255,255,255,.24); }
+.cat-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+.cat-nav::-webkit-scrollbar { display:none; }
+.cat-tab { border:none; background:rgba(255,255,255,.1); color:#e2e8f0; padding:7px 14px; border-radius:999px; font-size:.86rem; cursor:pointer; white-space:nowrap; transition:.15s; }
+.cat-tab:hover { background:rgba(255,255,255,.2); color:#fff; }
+.cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
+.cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
+main { padding:24px 0 60px; }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+.search-panel { padding:16px 20px; }
+.search-row { display:flex; gap:8px; align-items:center; }
+.search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid var(--input-border); border-radius:10px; outline:none; background:var(--input-bg); color:var(--text); }
+.search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+.clear-btn { padding:10px 14px; border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:10px; font-size:.88rem; cursor:pointer; display:none; }
+.clear-btn.show { display:inline-block; }
+.filter-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); font-size:.8rem; padding:4px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
+.chip:hover { border-color:var(--accent); color:var(--accent); }
+.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+.search-status { margin-top:10px; font-size:.85rem; color:var(--muted); }
+.empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:14px; display:none; }
+.tools-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:var(--text); list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:var(--text); }
+.tool-card label { display:block; font-size:.8rem; color:var(--muted); margin-top:6px; }
+.tool-card input { width:100%; padding:8px 10px; border:1px solid var(--input-border); border-radius:8px; margin-top:3px; font-size:.92rem; background:var(--input-bg); color:var(--text); }
+.tool-result { margin-top:10px; padding:10px; background:var(--tag-bg); border-radius:8px; font-size:.86rem; color:var(--tag-text); font-weight:600; line-height:1.5; }
+.recent-box { padding:14px 18px; display:none; }
+.recent-box.show { display:block; }
+.recent-title { font-size:.88rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.recent-links { display:flex; gap:8px; flex-wrap:wrap; }
+.recent-links a { font-size:.82rem; background:var(--chip-bg); color:var(--chip-text); text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--border); }
+.recent-links a:hover { border-color:var(--accent); color:var(--accent); }
+.curation-box { padding:16px 20px; }
+.curation-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.95rem; }
+.live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
+.curation-sub { margin-left:auto; font-size:.78rem; color:var(--muted); }
+.curation-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.curation-list a { color:var(--text); text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed var(--border); opacity:.9; }
+.curation-list li:last-child a { border-bottom:none; }
+.curation-list a:hover { color:var(--accent); opacity:1; }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.cat-badge { display:inline-block; background:var(--cat-bg); color:var(--cat-text); font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
+.bookmark-btn { border:1px solid var(--input-border); background:var(--card); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
+.bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
+.tldr-box { background:var(--tldr-bg); border:1px solid var(--tldr-border); border-radius:12px; padding:16px 18px; margin:18px 0; }
+.tldr-title { font-weight:700; color:var(--tldr-title); font-size:.94rem; margin-bottom:6px; }
+.tldr-box ul { margin:0; padding-left:18px; }
+.toc-box { background:var(--card-alt); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
+.toc-title { font-weight:700; font-size:.92rem; margin-bottom:8px; }
+.toc-box ol { margin:0; padding-left:20px; }
+.toc-box a { color:var(--text); text-decoration:none; font-size:.9rem; opacity:.9; }
+.toc-box a:hover { color:var(--accent); text-decoration:underline; opacity:1; }
+.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); }
+.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
+.content td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.check-box { background:var(--chk-bg); border:1px solid var(--chk-border); border-radius:12px; padding:16px 18px; margin:24px 0; }
+.check-title { font-weight:700; color:var(--chk-title); font-size:.96rem; margin-bottom:10px; }
+.check-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
+.check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
+.check-list label.done span { text-decoration:line-through; color:var(--muted); }
+.load-more-wrap { text-align:center; margin:14px 0 24px; }
+.load-more-btn { background:var(--accent); color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
+.load-more-btn.show { display:inline-block; }
+h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
+h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
+.post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.2rem; }
+.meta { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
+.tags { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
+.tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
+.dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
+.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
+.affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
+.affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
+.cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
+.cta-btn:hover { background:var(--accent-hover); }
+.ftc-note { margin-top:12px; font-size:.78rem; color:var(--muted); }
+.source-box { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+.source-box a { color:var(--accent); }
+.related-box h3 { margin:0 0 12px; font-size:1.05rem; }
+.related-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.related-list a { display:block; padding:10px 12px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); font-weight:500; }
+.related-list a:hover { border-color:var(--accent); color:var(--accent); background:var(--card-alt); }
+footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px; border-top:1px solid var(--border); }
+footer a { color:var(--muted); }</style>
+  
+</head>
+<body>
+  <div id="progressBar" class="progress-bar"></div>
+  <header>
+    <div class="wrap header-row">
+      <a href="../index.html">오늘의 품절·실전꿀팁 포털</a>
+      <div class="header-actions">
+        <a class="home-pill" href="../index.html">🔍 전체 검색</a>
+        <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <article id="postMeta" data-slug="20261208-093523-post-66289" data-title="보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드">
+      <div class="card-top">
+        <span class="cat-badge">취업·자격증·지원금</span>
+      </div>
+      <h1>보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드</h1>
+      <div class="meta">발행일: 2026-12-08 · ⏱ 약 3분 소요</div>
+      <div class="tags"><span class="tag">#정보보안</span><span class="tag">#비즈니스연속성</span><span class="tag">#실무가이드</span><span class="tag">#보안트렌드</span><span class="tag">#리스크관리</span></div>
+      <div class="tldr-box"><div class="tldr-title">⚡ 바쁜 분들을 위한 3줄 핵심 요약</div><ul><li>현대 보안은 사고 예방뿐만 아니라 신속한 복구와 비즈니스 연속성 확보가 핵심입니다.</li><li>사고 발생 전후의 대응 전략을 비교하여 실무에 즉시 적용할 수 있는 체계를 구축해야 합니다.</li><li>정기적인 모의훈련과 임직원 보안 인식을 높여 실질적인 방어력을 강화하세요.</li></ul></div>
+      <nav class="toc-box" aria-label="글 목차">
+      <div class="toc-title">📑 이 글의 목차 (클릭 시 바로 이동)</div>
+      <ol><li><a href="#sec-1">1. 왜 보안은 &#x27;사고 예방&#x27;에서 끝나면 안 되는가?</a></li><li><a href="#sec-2">2. 전통적 보안과 현대적 보안의 결정적 차이점</a></li><li><a href="#sec-3">3. 직장인과 실무자가 바로 써먹는 실전 보안 활용 팁</a></li><li><a href="#sec-4">4. 자주 묻는 질문 (FAQ)</a></li></ol>
+    </nav>
+      
+      <div class="content"><h2 id="sec-1">1. 왜 보안은 '사고 예방'에서 끝나면 안 되는가?</h2><p>과거의 정보보안은 방화벽을 높이 세우고 외부 침입을 차단하는 '성문 밖 방어'에 집중했습니다. 하지만 고도화된 사이버 위협 속에서 100% 완벽한 차단은 불가능하다는 것이 상식으로 자리 잡았습니다. 이제 보안의 패러다임은 '사고를 얼마나 잘 막느냐'에서 <strong>'사고 발생 시 얼마나 빠르게 비즈니스를 정상화하느냐'</strong>로 이동하고 있습니다. 실무자와 직장인 모두 단순히 시스템을 잠그는 것을 넘어, 사고 후의 비즈니스 연속성(BCP)을 고려한 실무 전략을 이해해야 하는 이유입니다.</p><h2 id="sec-2">2. 전통적 보안과 현대적 보안의 결정적 차이점</h2><p>과거와 현재의 보안 전략이 어떻게 다른지 명확하게 비교하여 우리 조직의 현주소를 점검해 보세요.</p><table><thead><tr><th>구분</th><th>전통적 보안 전략</th><th>현대적 통합 보안 전략</th></tr></thead><tbody><tr><td>핵심 목표</td><td>외부 침입 차단 및 방어</td><td>비즈니스 연속성 유지 및 신속 복구</td></tr><tr><td>접근 방식</td><td>경계선 방어 (성벽 쌓기)</td><td>제로 트러스트 및 상시 모니터링</td></tr><tr><td>사고 대응</td><td>원인 규명 및 폐쇄적 처리</td><td>투명한 공유, 즉각적 대응 및 학습</td></tr><tr><td>실무 책임</td><td>정보보호 전담 부서 중심</td><td>전사 임직원의 보안 내재화</td></tr></tbody></table><h2 id="sec-3">3. 직장인과 실무자가 바로 써먹는 실전 보안 활용 팁</h2><p>현업에서 보안 리스크를 줄이고 사고 발생 시 피해를 최소화하기 위해 당장 실천할 수 있는 구체적인 행동 수칙입니다. 첫째, 주요 업무 데이터는 반드시 정기적으로 오프라인 또는 클라우드에 이중 백업하세요. 랜섬웨어 감염 시 유일한 해결책이 됩니다. 둘째, 의심스러운 메일이나 링크는 절대 클릭하지 말고 사내 보안팀에 즉시 신고하는 프로세스를 체화해야 합니다. 셋째, 비밀번호는 주기적으로 변경하고 다중 인증(MFA)을 적극 도입하여 계정 탈취를 원천 차단하세요.</p><h2 id="sec-4">4. 자주 묻는 질문 (FAQ)</h2><p><strong>Q1. 보안 사고가 발생했을 때 실무자가 가장 먼저 해야 할 일은 무엇인가요?</strong><br>A1. 당황하여 시스템을 임의로 종료하기보다는 즉시 사내 보안 담당 부서에 알리고, 피해 확산을 막기 위해 네트워크 케이블 분리 등 기본적인 격리 조치를 취해야 합니다.</p><p><strong>Q2. 중소기업이나 소규모 조직도 비즈니스 연속성 계획(BCP)이 필요한가요?</strong><br>A2. 네, 오히려 규모가 작을수록 단 한 번의 보안 사고로 폐업 위기에 처할 수 있으므로, 최소한의 데이터 백업과 복구 매뉴얼은 필수적입니다.</p></div>
+      <section class="check-box"><div class="check-title">✅ 바로 실행하는 실전 체크리스트 (체크 시 자동 저장)</div><ul class="check-list"><li><label><input type="checkbox" data-key="20261208-093523-post-66289_0"><span>중요 업무 데이터의 주기적 백업 상태 점검하기</span></label></li><li><label><input type="checkbox" data-key="20261208-093523-post-66289_1"><span>사내 의심 정황 발견 시 신고 절차 숙지하기</span></label></li><li><label><input type="checkbox" data-key="20261208-093523-post-66289_2"><span>계정 보안 강화를 위한 다중 인증(MFA) 설정하기</span></label></li><li><label><input type="checkbox" data-key="20261208-093523-post-66289_3"><span>비상 연락망 및 복구 매뉴얼 최신화하기</span></label></li></ul></section>
+      <section class="dynamic-banner-box">
+      <div class="affiliate-badge">실시간 추천 상품</div>
+      <div class="dynamic-banner-inner"><script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
+</script></div>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </section>
+      <aside class="affiliate-card">
+      <div class="affiliate-badge">추천 링크</div>
+      <h3>오늘의 쿠팡 타임특가·골드박스 보러가기</h3>
+      <p>오늘의 인기 특가와 실시간 베스트 상품을 한눈에 확인해 보세요.</p>
+      <a class="cta-btn" href="https://link.coupang.com/a/jjfTsBiEBo" target="_blank" rel="noopener noreferrer nofollow sponsored">
+        최저가 및 상세 후기 확인하기 →
+      </a>
+      
+    </aside>
+      <div class="source-box">
+        참고 원문: <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE5HUnpvVmIwNnU5NHBxTEMtbEw0cF85aHgyMUpzdV95ZC1oZ21sR1VCeUdGb3ZwaElLa0pVWXZKUWFObnd6SEMzbURGVG1Id0hDTklHODVzZVlCX28tWGY4?oc=5" target="_blank" rel="noopener noreferrer">[헬로티 HelloT] [헬로시큐리티] “보안은 사고를 막는 데서 끝나지 않는다” - 헬로티</a>
+      </div>
+    </article>
+    <section class="related-box">
+      <h3>함께 보면 좋은 최신 실전 글</h3>
+      <ul class="related-list"><li><a href="20261208-093515-post-11087.html"><span class="cat-badge" style="margin-right:8px;">다이소·생활꿀템</span>정리수납전문가 자격증 무료 취득 방법과 실전 활용 팁</a></li><li><a href="20261208-093504-post-27905.html"><span class="cat-badge" style="margin-right:8px;">실시간·이슈</span>조희대 대법원장 탄핵안 발의 배경과 쟁점 총정리</a></li><li><a href="20261208-092754-post-9330.html"><span class="cat-badge" style="margin-right:8px;">실시간·이슈</span>조희대 대법원장 탄핵안 발의 쟁점과 여야 충돌 총정리</a></li><li><a href="20261208-092751-ai-aws.html"><span class="cat-badge" style="margin-right:8px;">취업·자격증·지원금</span>파편화된 AI 툴 한계 극복! AWS 퀵으로 업무 완결하는 법</a></li><li><a href="20261208-092730-2027.html"><span class="cat-badge" style="margin-right:8px;">취업·자격증·지원금</span>2027년 소상공인 지원 정책 대변화: 직장인·예비창업자 필독 가이드</a></li></ul>
+    </section>
+  </main>
+  <footer>© 2026 오늘의 품절·실전꿀팁 포털 · Automated Knowledge &amp; Deals Hub</footer>
+  <script>(function() {
+  var btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  function sync() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+    btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  }
+  btn.addEventListener('click', function() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+    }
+    sync();
+  });
+  sync();
+})();</script>
+  <script>(function() {
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  });
+
+  try {
+    const meta = document.getElementById('postMeta');
+    if (meta) {
+      const slug = meta.dataset.slug;
+      const title = meta.dataset.title;
+      const key = 'auto_blog_recent_v1';
+      let list = JSON.parse(localStorage.getItem(key) || '[]').filter(x => x.slug !== slug);
+      list.unshift({ slug, title });
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 6)));
+    }
+  } catch {}
+
+  const boxes = Array.from(document.querySelectorAll('.check-list input[type="checkbox"]'));
+  boxes.forEach(cb => {
+    const key = 'chk_' + cb.dataset.key;
+    try {
+      if (localStorage.getItem(key) === '1') {
+        cb.checked = true;
+        cb.closest('label').classList.add('done');
+      }
+    } catch {}
+    cb.addEventListener('change', () => {
+      cb.closest('label').classList.toggle('done', cb.checked);
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch {}
+    });
+  });
+})();</script>
+</body>
+</html>

@@ -5,16 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>오늘의 품절·실전꿀팁 포털</title>
   <meta name="description" content="오늘의 품절·실전꿀팁 포털 - 실시간 핫이슈, 가성비 꿀템, 직장인·자격증·지원금 실전 가이드">
-  <style>:root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --accent:#2563eb; --border:#e2e8f0; }
+  <script>(function() {
+  try {
+    var saved = localStorage.getItem('auto_blog_theme_v1');
+    var preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && preferDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();</script>
+  <style>:root {
+  --bg:#f8fafc; --card:#ffffff; --card-alt:#f8fafc; --text:#0f172a; --muted:#475569;
+  --accent:#2563eb; --accent-hover:#1d4ed8; --border:#e2e8f0; --input-bg:#ffffff;
+  --input-border:#cbd5e1; --chip-bg:#f8fafc; --chip-text:#334155;
+  --tag-bg:#eff6ff; --tag-text:#1d4ed8; --cat-bg:#e0e7ff; --cat-text:#3730a3;
+  --tldr-bg:#f0f9ff; --tldr-border:#bae6fd; --tldr-title:#0369a1;
+  --chk-bg:#f0fdf4; --chk-border:#bbf7d0; --chk-title:#166534;
+  --tool-bg:linear-gradient(135deg,#f8fafc,#eff6ff); --tool-border:#bfdbfe;
+  --aff-bg:linear-gradient(135deg,#eff6ff,#f8fafc); --aff-border:#bfdbfe;
+  --header-bg:#0f172a; --table-th:#f1f5f9;
+}
+html[data-theme="dark"] {
+  --bg:#0b1120; --card:#111827; --card-alt:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+  --accent:#3b82f6; --accent-hover:#60a5fa; --border:#1f2937; --input-bg:#0f172a;
+  --input-border:#334155; --chip-bg:#1e293b; --chip-text:#cbd5e1;
+  --tag-bg:#1e3a8a; --tag-text:#bfdbfe; --cat-bg:#312e81; --cat-text:#c7d2fe;
+  --tldr-bg:#0c2239; --tldr-border:#1d4ed8; --tldr-title:#7dd3fc;
+  --chk-bg:#052e16; --chk-border:#166534; --chk-title:#86efac;
+  --tool-bg:linear-gradient(135deg,#111827,#172554); --tool-border:#1e40af;
+  --aff-bg:linear-gradient(135deg,#172554,#111827); --aff-border:#1d4ed8;
+  --header-bg:#020617; --table-th:#1e293b;
+}
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .2s,color .2s; }
 .progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
-header { background:#0f172a; color:#fff; padding:20px 16px 0; }
+header { background:var(--header-bg); color:#fff; padding:20px 16px 0; border-bottom:1px solid rgba(255,255,255,.08); }
 .wrap { max-width:840px; margin:0 auto; padding:0 16px; }
-header .header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-bottom:16px; }
+header .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:16px; }
+header .header-actions { display:flex; align-items:center; gap:8px; }
 header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
-header .home-pill { font-size:.85rem; font-weight:500; background:rgba(255,255,255,.15); padding:6px 12px; border-radius:999px; }
+header .home-pill, .theme-btn { font-size:.84rem; font-weight:600; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; cursor:pointer; transition:.15s; }
+header .home-pill:hover, .theme-btn:hover { background:rgba(255,255,255,.24); }
 .cat-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
 .cat-nav::-webkit-scrollbar { display:none; }
 .cat-tab { border:none; background:rgba(255,255,255,.1); color:#e2e8f0; padding:7px 14px; border-radius:999px; font-size:.86rem; cursor:pointer; white-space:nowrap; transition:.15s; }
@@ -22,94 +54,99 @@ header .home-pill { font-size:.85rem; font-weight:500; background:rgba(255,255,2
 .cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
 .cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
 main { padding:24px 0 60px; }
-article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
 .search-panel { padding:16px 20px; }
 .search-row { display:flex; gap:8px; align-items:center; }
-.search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid #cbd5e1; border-radius:10px; outline:none; background:#fff; color:var(--text); }
-.search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
-.clear-btn { padding:10px 14px; border:1px solid #cbd5e1; background:#f1f5f9; color:#334155; border-radius:10px; font-size:.88rem; cursor:pointer; display:none; }
+.search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid var(--input-border); border-radius:10px; outline:none; background:var(--input-bg); color:var(--text); }
+.search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+.clear-btn { padding:10px 14px; border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:10px; font-size:.88rem; cursor:pointer; display:none; }
 .clear-btn.show { display:inline-block; }
 .filter-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-.chip { border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:.8rem; padding:4px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
+.chip { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); font-size:.8rem; padding:4px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
 .chip:hover { border-color:var(--accent); color:var(--accent); }
 .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
 .search-status { margin-top:10px; font-size:.85rem; color:var(--muted); }
-.empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed #cbd5e1; border-radius:14px; display:none; }
-.tools-box { padding:16px 20px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border-color:#bfdbfe; }
-.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:#1e3a8a; list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:14px; display:none; }
+.tools-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:var(--text); list-style:none; display:flex; align-items:center; justify-content:space-between; }
 .tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
-.tool-card { background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:14px; }
-.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:#0f172a; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:var(--text); }
 .tool-card label { display:block; font-size:.8rem; color:var(--muted); margin-top:6px; }
-.tool-card input { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-top:3px; font-size:.92rem; }
-.tool-result { margin-top:10px; padding:10px; background:#eff6ff; border-radius:8px; font-size:.86rem; color:#1e40af; font-weight:600; line-height:1.5; }
+.tool-card input { width:100%; padding:8px 10px; border:1px solid var(--input-border); border-radius:8px; margin-top:3px; font-size:.92rem; background:var(--input-bg); color:var(--text); }
+.tool-result { margin-top:10px; padding:10px; background:var(--tag-bg); border-radius:8px; font-size:.86rem; color:var(--tag-text); font-weight:600; line-height:1.5; }
 .recent-box { padding:14px 18px; display:none; }
 .recent-box.show { display:block; }
 .recent-title { font-size:.88rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
 .recent-links { display:flex; gap:8px; flex-wrap:wrap; }
-.recent-links a { font-size:.82rem; background:#f1f5f9; color:#334155; text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.recent-links a:hover { background:#e2e8f0; color:var(--accent); }
-.curation-box { padding:16px 20px; background:linear-gradient(180deg,#ffffff,#f8fafc); }
+.recent-links a { font-size:.82rem; background:var(--chip-bg); color:var(--chip-text); text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--border); }
+.recent-links a:hover { border-color:var(--accent); color:var(--accent); }
+.curation-box { padding:16px 20px; }
 .curation-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.95rem; }
 .live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
 .curation-sub { margin-left:auto; font-size:.78rem; color:var(--muted); }
 .curation-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
-.curation-list a { color:#334155; text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed #e2e8f0; }
+.curation-list a { color:var(--text); text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed var(--border); opacity:.9; }
 .curation-list li:last-child a { border-bottom:none; }
-.curation-list a:hover { color:var(--accent); }
+.curation-list a:hover { color:var(--accent); opacity:1; }
 .card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
-.cat-badge { display:inline-block; background:#e0e7ff; color:#3730a3; font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
-.bookmark-btn { border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
+.cat-badge { display:inline-block; background:var(--cat-bg); color:var(--cat-text); font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
+.bookmark-btn { border:1px solid var(--input-border); background:var(--card); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
 .bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
-.tldr-box { background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:16px 18px; margin:18px 0; }
-.tldr-title { font-weight:700; color:#0369a1; font-size:.94rem; margin-bottom:6px; }
+.tldr-box { background:var(--tldr-bg); border:1px solid var(--tldr-border); border-radius:12px; padding:16px 18px; margin:18px 0; }
+.tldr-title { font-weight:700; color:var(--tldr-title); font-size:.94rem; margin-bottom:6px; }
 .tldr-box ul { margin:0; padding-left:18px; }
-.toc-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
+.toc-box { background:var(--card-alt); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
 .toc-title { font-weight:700; font-size:.92rem; margin-bottom:8px; }
 .toc-box ol { margin:0; padding-left:20px; }
-.toc-box a { color:#334155; text-decoration:none; font-size:.9rem; }
-.toc-box a:hover { color:var(--accent); text-decoration:underline; }
+.toc-box a { color:var(--text); text-decoration:none; font-size:.9rem; opacity:.9; }
+.toc-box a:hover { color:var(--accent); text-decoration:underline; opacity:1; }
 .content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); }
-.content th { background:#f1f5f9; text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
+.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
 .content td { padding:10px 12px; border-bottom:1px solid var(--border); }
-.check-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 18px; margin:24px 0; }
-.check-title { font-weight:700; color:#166534; font-size:.96rem; margin-bottom:10px; }
+.check-box { background:var(--chk-bg); border:1px solid var(--chk-border); border-radius:12px; padding:16px 18px; margin:24px 0; }
+.check-title { font-weight:700; color:var(--chk-title); font-size:.96rem; margin-bottom:10px; }
 .check-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
 .check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
-.check-list label.done span { text-decoration:line-through; color:#64748b; }
+.check-list label.done span { text-decoration:line-through; color:var(--muted); }
 .load-more-wrap { text-align:center; margin:14px 0 24px; }
-.load-more-btn { background:#0f172a; color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
+.load-more-btn { background:var(--accent); color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
 .load-more-btn.show { display:inline-block; }
 h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
 h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
 .post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.2rem; }
 .meta { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
 .tags { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
-.tag { background:#eff6ff; color:#1d4ed8; font-size:.78rem; padding:3px 10px; border-radius:999px; }
-.ad-box { margin:22px 0; padding:12px; text-align:center; background:#f8fafc; border-radius:10px; }
-.dynamic-banner-box { margin:20px 0; padding:18px; background:#ffffff; border:1px solid #bfdbfe; border-radius:14px; text-align:center; }
-.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; }
-.affiliate-card { margin:22px 0; padding:22px; background:linear-gradient(135deg,#eff6ff,#f8fafc); border:1px solid #bfdbfe; border-radius:14px; }
+.tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
+.dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
+.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
+.affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
-.cta-btn:hover { background:#1d4ed8; }
+.cta-btn:hover { background:var(--accent-hover); }
 .ftc-note { margin-top:12px; font-size:.78rem; color:var(--muted); }
 .source-box { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+.source-box a { color:var(--accent); }
 .related-box h3 { margin:0 0 12px; font-size:1.05rem; }
 .related-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
 .related-list a { display:block; padding:10px 12px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); font-weight:500; }
-.related-list a:hover { border-color:var(--accent); color:var(--accent); background:#f8fafc; }
-footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px; border-top:1px solid var(--border); }</style>
+.related-list a:hover { border-color:var(--accent); color:var(--accent); background:var(--card-alt); }
+footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px; border-top:1px solid var(--border); }
+footer a { color:var(--muted); }</style>
 </head>
 <body>
   <header>
     <div class="wrap">
       <div class="header-row">
         <a href="index.html">오늘의 품절·실전꿀팁 포털</a>
+        <div class="header-actions">
+          <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
+        </div>
       </div>
       <nav class="cat-nav" aria-label="카테고리 메뉴">
-        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(11)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(6)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(1)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
+        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(14)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(7)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(3)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
       </nav>
     </div>
   </header>
@@ -119,7 +156,7 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
         <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
         <button id="clearBtn" class="clear-btn" type="button">초기화</button>
       </div>
-      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="트렌드">#트렌드</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="여야갈등">#여야갈등</button><button type="button" class="chip" data-tag="사법부리스크">#사법부리스크</button><button type="button" class="chip" data-tag="정치이슈">#정치이슈</button><button type="button" class="chip" data-tag="AWS퀵">#AWS퀵</button><button type="button" class="chip" data-tag="업무자동화">#업무자동화</button><button type="button" class="chip" data-tag="AI툴">#AI툴</button><button type="button" class="chip" data-tag="직장인생산성">#직장인생산성</button><button type="button" class="chip" data-tag="소상공인지원">#소상공인지원</button><button type="button" class="chip" data-tag="2027년정책">#2027년정책</button></div>
+      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="트렌드">#트렌드</button><button type="button" class="chip" data-tag="정보보안">#정보보안</button><button type="button" class="chip" data-tag="비즈니스연속성">#비즈니스연속성</button><button type="button" class="chip" data-tag="실무가이드">#실무가이드</button><button type="button" class="chip" data-tag="보안트렌드">#보안트렌드</button><button type="button" class="chip" data-tag="리스크관리">#리스크관리</button><button type="button" class="chip" data-tag="정리수납전문가">#정리수납전문가</button><button type="button" class="chip" data-tag="자격증무료수강">#자격증무료수강</button><button type="button" class="chip" data-tag="한국자격증협회">#한국자격증협회</button><button type="button" class="chip" data-tag="생활실무자격증">#생활실무자격증</button><button type="button" class="chip" data-tag="조희대">#조희대</button></div>
       <div id="searchStatus" class="search-status"></div>
     </section>
     <details id="calc-panel" class="tools-box">
@@ -160,10 +197,37 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
         <strong>지금 뜨는 실시간 속보 · 핫이슈</strong>
         <span class="curation-sub">원문 출처 바로가기</span>
       </div>
-      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE9XVzZ2Nl8xSkxuRlJVdUlSaHpsamxnT2NRMUdZWk5sU3lWOTVEX2xCN3g2V3NfQm5hMFg1aS1yMFJLS0g1UVlMU0hRb2FBMWlnSHVnTWR6bGRidmxkdHc?oc=5" target="_blank" rel="noopener noreferrer">가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 - 뉴스톱</a></li><li><a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFAzOHJfMWdxWkFscmxqbkZyLVRfaXotMGs4RF9RZzY0RUNuMVB3RUlqZG9HOEp4YTJBV04xTkJHZ3BQdVh2YkhMS2dSdUpzbFBsX2R5MEN1cDNDZ010VW5HeG1kTEdEdFJKdGtDVEJ3VDV0TnRVTzBtX3lBdXE2VlB1c3FDQmk3a0RJZWtyaVo3cjFVNWdYQllMYjNDZVJQS3c?oc=5" target="_blank" rel="noopener noreferrer">2027년 소상공인 지원 이렇게 달라집니다 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMid0FVX3lxTE9pbHpIZnpOQVdmVmR5Ry1yTXZEdHJ1NkhVcUhaanpITU5UUDV2THVKZTNaVUFad2N2bGZLRGtiUXhXZG5SZGw2Qkw1X3g3Ri1sYUFNQWk2eEc4T0RrSm9Yd1l0UlhTVHFnVGZJa0dzcENibHdlWEs0?oc=5" target="_blank" rel="noopener noreferrer">與 “탄핵 잣대, 대법원장과 대통령 달라…임명직과 선출직 차이” - 동아일보</a></li><li><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFAtRVoyQ09ES1RGN3NiQV8tem5NUXlGcVBQcDQ3MGw3VGV4b0oxQWhoNUxlSWYwa200NUFwUF9jNmZQRHlkZFRLMUdYb1NPdHhEakJjVXVUZWczbVNSanZlQUlEOTNrVDFFckZfcmI3c2XSAXRBVV95cUxOUzFwVW5RMkt1a2xWdEd1Q0FTa011NHN0Y0xfNnZJTHpXMEtxNkdzX3VlMXpQMThSSktBS2V3NFg1QjhROVFZV2QweHd6SmdENDJJanh5N3hhS002TFEtcEFfQ3pxaTRlQjgyS3FrS0NjLWhvcA?oc=5" target="_blank" rel="noopener noreferrer">올해 다이소 품절 대란 일으킨 ‘그 상품’ 뭐길래? - 이뉴스투데이</a></li><li><a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTFBHbjF6NTlzaTZyY1VZa0tlY3lqR0s4SlhKTWhpZHU1NWRyRzZVd1o3emxCVTFHeWt0QmZidl9DQ013WUsxZ0JZN3ZpOUQ3TGJjZGs0M093?oc=5" target="_blank" rel="noopener noreferrer">연말정산 미리보기 해봤다면 필수! &#x27;13월의 월급&#x27; 확 늘리는 고향사랑기부제 위기브 100%·44% 세액공제혜택 총정리 - 고향사랑기부제 위기브</a></li></ul>
+      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE9wSkk4RVlqUUx6Yno2bmU2blpTZjJqR0VnZDRxdC1OLVpXY3VRTXZ1ZDh6dmg1WFBTQ1QyZEtXMGFIMnJDeHpPN2daaERDZEs4UkHSAVNBVV95cUxPWHpiaU11aDhCcGtHQ3VqcFhDd0pDZW1TMTZQa0hQbWFvUHUtSFc2b1VvQUZ2UDItcGEwc1lwT2JVRlQ1Y0F5VWdTTE05TlZpMmp3aw?oc=5" target="_blank" rel="noopener noreferrer">“이젠 다이클로다” 5000원짜리 패딩 조끼 전 사이즈 품절…다이소 또 일냈다 - 서울경제</a></li><li><a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFAzOHJfMWdxWkFscmxqbkZyLVRfaXotMGs4RF9RZzY0RUNuMVB3RUlqZG9HOEp4YTJBV04xTkJHZ3BQdVh2YkhMS2dSdUpzbFBsX2R5MEN1cDNDZ010VW5HeG1kTEdEdFJKdGtDVEJ3VDV0TnRVTzBtX3lBdXE2VlB1c3FDQmk3a0RJZWtyaVo3cjFVNWdYQllMYjNDZVJQS3c?oc=5" target="_blank" rel="noopener noreferrer">2027년 소상공인 지원 이렇게 달라집니다 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE91VE1yV0RjTDRYRFpoOTRDYVU2UjVMYWhHVmVERl9XQjFwNXRHVEd3RHIzbkJuRlY4UVBWdDdJemdDdWNFblFGWVg5b09qN1hKZGJFUXJHd0VrbldjTE1CSWt3b0tJdzRVVVFNbUFfSF90a0Zh?oc=5" target="_blank" rel="noopener noreferrer">[속보] 민주, 9일 오전 조희대 대법원장 탄핵안 발의한다 - 한겨레</a></li><li><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFAtRVoyQ09ES1RGN3NiQV8tem5NUXlGcVBQcDQ3MGw3VGV4b0oxQWhoNUxlSWYwa200NUFwUF9jNmZQRHlkZFRLMUdYb1NPdHhEakJjVXVUZWczbVNSanZlQUlEOTNrVDFFckZfcmI3c2XSAXRBVV95cUxOUzFwVW5RMkt1a2xWdEd1Q0FTa011NHN0Y0xfNnZJTHpXMEtxNkdzX3VlMXpQMThSSktBS2V3NFg1QjhROVFZV2QweHd6SmdENDJJanh5N3hhS002TFEtcEFfQ3pxaTRlQjgyS3FrS0NjLWhvcA?oc=5" target="_blank" rel="noopener noreferrer">올해 다이소 품절 대란 일으킨 ‘그 상품’ 뭐길래? - 이뉴스투데이</a></li><li><a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9qSy1KejY3WXdhN1h2aDIwVGt6Z3dVVmxUUUQxcGhmX29DWFJaalFURUc3NGlEVXBya05wd3BENFczUXdrd3VwVFc3bkhkMzA0cDhBeV8yQkNTVEtHczdibmdmREVXVUE?oc=5" target="_blank" rel="noopener noreferrer">한국자격증협회, 정리수납전문가 자격증 무료 수강 지원 - 교수신문</a></li></ul>
     </section>
     <div id="postList">
-      <section class="post-card" data-slug="20261208-092754-post-9330" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵안 발의 쟁점과 여야 충돌 총정리 더불어민주당의 조희대 대법원장 탄핵안 발의 배경과 여야의 엇갈린 입법·사법부 갈등 쟁점을 알기 쉽게 정리해 드립니다. 조희대탄핵 대법원장탄핵 여야갈등 사법부리스크 정치이슈" data-tags="조희대탄핵|대법원장탄핵|여야갈등|사법부리스크|정치이슈">
+      <section class="post-card" data-slug="20261208-093523-post-66289" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드 단순 차단을 넘어선 현대적 보안 전략. 직장인과 실무자가 꼭 알아야 할 비즈니스 연속성 확보 및 리스크 관리 가이드. 정보보안 비즈니스연속성 실무가이드 보안트렌드 리스크관리" data-tags="정보보안|비즈니스연속성|실무가이드|보안트렌드|리스크관리">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093523-post-66289.html" style="text-decoration:none;color:inherit;">보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>단순 차단을 넘어선 현대적 보안 전략. 직장인과 실무자가 꼭 알아야 할 비즈니스 연속성 확보 및 리스크 관리 가이드.</p>
+              <div class="tags"><span class="tag">#정보보안</span><span class="tag">#비즈니스연속성</span><span class="tag">#실무가이드</span><span class="tag">#보안트렌드</span><span class="tag">#리스크관리</span></div>
+            </section><section class="post-card" data-slug="20261208-093515-post-11087" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 정리수납전문가 자격증 무료 취득 방법과 실전 활용 팁 한국자격증협회 정리수납전문가 자격증 무료 수강 지원 소식! 직장인과 주부를 위한 자격 취득 혜택부터 실생활 활용법, 주의사항까지 완벽 정리. 정리수납전문가 자격증무료수강 한국자격증협회 생활실무자격증" data-tags="정리수납전문가|자격증무료수강|한국자격증협회|생활실무자격증">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093515-post-11087.html" style="text-decoration:none;color:inherit;">정리수납전문가 자격증 무료 취득 방법과 실전 활용 팁</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>한국자격증협회 정리수납전문가 자격증 무료 수강 지원 소식! 직장인과 주부를 위한 자격 취득 혜택부터 실생활 활용법, 주의사항까지 완벽 정리.</p>
+              <div class="tags"><span class="tag">#정리수납전문가</span><span class="tag">#자격증무료수강</span><span class="tag">#한국자격증협회</span><span class="tag">#생활실무자격증</span></div>
+            </section><section class="post-card" data-slug="20261208-093504-post-27905" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵안 발의 배경과 쟁점 총정리 더불어민주당의 조희대 대법원장 탄핵안 발의 추진 배경과 여야 쟁점, 향후 정국 파장을 알기 쉽게 정리한 실전 가이드입니다. 조희대 대법원장탄핵 민주당 정국이슈 시사상식" data-tags="조희대|대법원장탄핵|민주당|정국이슈|시사상식">
+              <div class="card-top">
+                <span class="cat-badge">실시간·이슈</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093504-post-27905.html" style="text-decoration:none;color:inherit;">조희대 대법원장 탄핵안 발의 배경과 쟁점 총정리</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>더불어민주당의 조희대 대법원장 탄핵안 발의 추진 배경과 여야 쟁점, 향후 정국 파장을 알기 쉽게 정리한 실전 가이드입니다.</p>
+              <div class="tags"><span class="tag">#조희대</span><span class="tag">#대법원장탄핵</span><span class="tag">#민주당</span><span class="tag">#정국이슈</span><span class="tag">#시사상식</span></div>
+            </section><section class="post-card" data-slug="20261208-092754-post-9330" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵안 발의 쟁점과 여야 충돌 총정리 더불어민주당의 조희대 대법원장 탄핵안 발의 배경과 여야의 엇갈린 입법·사법부 갈등 쟁점을 알기 쉽게 정리해 드립니다. 조희대탄핵 대법원장탄핵 여야갈등 사법부리스크 정치이슈" data-tags="조희대탄핵|대법원장탄핵|여야갈등|사법부리스크|정치이슈">
               <div class="card-top">
                 <span class="cat-badge">실시간·이슈</span>
                 <button type="button" class="bookmark-btn">☆ 찜하기</button>
@@ -273,6 +337,27 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
   </main>
   <footer>© 2026 오늘의 품절·실전꿀팁 포털 · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
   <script>(function() {
+  var btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  function sync() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+    btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  }
+  btn.addEventListener('click', function() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+    }
+    sync();
+  });
+  sync();
+})();</script>
+  <script>(function() {
   const STORAGE_KEY = 'auto_blog_bookmarks_v1';
   const RECENT_KEY = 'auto_blog_recent_v1';
   const PAGE_SIZE = 12;
@@ -301,7 +386,6 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
 
   let savedSet = loadSaved();
 
-  // 최근 본 글 렌더링
   try {
     const recents = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
     const rBox = document.getElementById('recentHistory');
@@ -407,7 +491,6 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
     });
   }
 
-  // 무료 실용 계산기 1: 할인·단가 계산기
   function updateDiscountCalc() {
     const price = parseFloat(document.getElementById('calcPrice')?.value || '0') || 0;
     const rate = parseFloat(document.getElementById('calcRate')?.value || '0') || 0;
@@ -424,7 +507,6 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
     document.getElementById(id)?.addEventListener('input', updateDiscountCalc);
   });
 
-  // 무료 실용 계산기 2: 시급 ↔ 월급 ↔ 연봉 환산기 (주 40시간·월 209시간 기준)
   function updateWageCalc() {
     const hourly = parseFloat(document.getElementById('calcHourly')?.value || '0') || 0;
     const monthly = Math.round(hourly * 209);
