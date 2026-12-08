@@ -133,6 +133,31 @@ article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .re
 .check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
 .check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
 .check-list label.done span { text-decoration:line-through; color:var(--muted); }
+.mid-related-box { margin:22px 0; padding:15px 18px; background:var(--tldr-bg); border-left:4px solid var(--accent); border-radius:10px; }
+.mid-related-title { font-size:.86rem; font-weight:800; color:var(--tldr-title); margin-bottom:8px; }
+.mid-related-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.mid-related-list a { color:var(--text); text-decoration:none; font-size:.9rem; font-weight:600; display:block; }
+.mid-related-list a:hover { color:var(--accent); text-decoration:underline; }
+.quiz-box { background:var(--card-alt); border:1px solid var(--tool-border); border-radius:12px; padding:18px; margin:22px 0; }
+.quiz-title { font-weight:800; font-size:.96rem; margin-bottom:10px; color:var(--text); }
+.quiz-items { display:grid; gap:8px; }
+.quiz-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; font-size:.9rem; text-align:left; color:var(--text); transition:.15s; }
+.quiz-item:hover { border-color:var(--accent); }
+.quiz-item.active { background:var(--tag-bg); border-color:var(--accent); color:var(--tag-text); font-weight:700; }
+.quiz-result { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--tag-bg); color:var(--tag-text); font-size:.88rem; font-weight:700; line-height:1.5; }
+.reaction-box { margin:20px 0 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; text-align:center; }
+.reaction-title { font-size:.9rem; font-weight:700; margin-bottom:10px; color:var(--text); }
+.reaction-btns { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+.react-btn { border:1px solid var(--input-border); background:var(--card); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.86rem; font-weight:600; cursor:pointer; transition:.15s; }
+.react-btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+.react-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.reaction-msg { margin-top:8px; font-size:.82rem; color:var(--muted); min-height:1.2em; }
+.floating-next { position:fixed; left:20px; bottom:24px; max-width:300px; background:var(--card); border:1.5px solid var(--accent); border-radius:12px; padding:12px 14px; box-shadow:0 10px 26px rgba(15,23,42,.22); z-index:985; opacity:0; transform:translateY(16px); pointer-events:none; transition:opacity .25s, transform .25s; }
+.floating-next.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+.floating-next-head { display:flex; align-items:center; justify-content:space-between; font-size:.76rem; font-weight:800; color:var(--accent); margin-bottom:4px; }
+.floating-close { background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; line-height:1; padding:0 2px; }
+.floating-next a { color:var(--text); text-decoration:none; font-size:.88rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.floating-next a:hover { color:var(--accent); }
 .share-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:20px 0 0; padding:14px 16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; }
 .share-btn { background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:.88rem; font-weight:700; cursor:pointer; transition:.15s; }
 .share-btn:hover { background:var(--accent-hover); }
@@ -184,21 +209,21 @@ footer a { color:var(--muted); }</style>
         </div>
       </div>
       <nav class="cat-nav" aria-label="카테고리 메뉴">
-        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(21)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(7)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(3)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
+        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(25)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(3)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(4)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
       </nav>
     </div>
   </header>
   <main class="wrap">
     <section class="featured-box" aria-label="오늘의 추천 가이드">
       <div class="featured-title">🔥 지금 가장 많이 찾는 최신 가이드</div>
-      <div class="featured-grid"><a class="featured-item" href="posts/20261208-133042-1300.html"><small>다이소·생활꿀템</small><span>[실전 정리] 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스</span></a><a class="featured-item" href="posts/20261208-133006-post-93157.html"><small>취업·자격증·지원금</small><span>사회초년생 월급관리 실전 가이드: 청년청약부터 저축까지</span></a><a class="featured-item" href="posts/20261208-132959-2024.html"><small>취업·자격증·지원금</small><span>2024년 연말정산 환급금 극대화! 간소화 서비스 신청 및 필수 공제 팁</span></a></div>
+      <div class="featured-grid"><a class="featured-item" href="posts/20261208-134446-post-86057.html"><small>취업·자격증·지원금</small><span>월급 타자마자 ETF 사지 마라? 청년들이 반드시 알아야 할 금융 수업 충격 후기</span></a><a class="featured-item" href="posts/20261208-134427-post-37785.html"><small>IT·AI실무</small><span>월 구독료 반토막 내는 AWS 퀵… 개발자들 &#x27;비상&#x27; 걸린 이유</span></a><a class="featured-item" href="posts/20261208-134403-10-13-44.html"><small>취업·자격증·지원금</small><span>10만원 내고 13만원 돌려받는다? 연말정산 &#x27;고향사랑기부&#x27; 44% 혜택의 비밀</span></a></div>
     </section>
     <section class="search-panel" aria-label="게시글 검색">
       <div class="search-row">
         <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
         <button id="clearBtn" class="clear-btn" type="button">초기화</button>
       </div>
-      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="다이소추천템">#다이소추천템</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="사법부리스크">#사법부리스크</button><button type="button" class="chip" data-tag="시사상식">#시사상식</button><button type="button" class="chip" data-tag="트렌드">#트렌드</button><button type="button" class="chip" data-tag="생활꿀팁">#생활꿀팁</button><button type="button" class="chip" data-tag="실전정리">#실전정리</button><button type="button" class="chip" data-tag="사회초년생월급관리">#사회초년생월급관리</button><button type="button" class="chip" data-tag="청년청약">#청년청약</button><button type="button" class="chip" data-tag="청년저축">#청년저축</button></div>
+      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="자산관리">#자산관리</button><button type="button" class="chip" data-tag="AWS퀵">#AWS퀵</button><button type="button" class="chip" data-tag="연말정산">#연말정산</button><button type="button" class="chip" data-tag="세액공제">#세액공제</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="다이소추천템">#다이소추천템</button><button type="button" class="chip" data-tag="사법부리스크">#사법부리스크</button><button type="button" class="chip" data-tag="시사상식">#시사상식</button><button type="button" class="chip" data-tag="트렌드">#트렌드</button><button type="button" class="chip" data-tag="청년금융교육">#청년금융교육</button></div>
       <div id="searchStatus" class="search-status"></div>
     </section>
     <details id="calc-panel" class="tools-box">
@@ -242,7 +267,71 @@ footer a { color:var(--muted); }</style>
       <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE84bTJublcwaGNDQ2VKSC1rNTduQWlXUlFuTFYtRmRfSU45c1hBTWxOU1JCVlNicWE0WWwxaDVhT0pReHMzTlNIS1hBOFMyMk9MNUtPYzl5MnptYUhCNWplSnZrMmRRdw?oc=5" target="_blank" rel="noopener noreferrer">다이소發, 초가성비 &#x27;다이클로&#x27; - 데일리메이커</a></li><li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1qZTg4YW9EWXktLW1HQmpyVUJpdHM2cFNDaFdSS2pQSXZrZHhWTEhnVFB0bUJWYnA2VTBaUVhzODB4em02Z0tyY0U4YlBHT1Y4X0FrbEE1RHJTZ0lqdDhvUFVBYlJzTlRJeUJyb0xR?oc=5" target="_blank" rel="noopener noreferrer">한결 쉬워지는 연말정산, 신청 방법은? - 전체 | 카드/한컷 | 멀티미디어 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBDX1NFZ2V4am1IQ0hNRmdwSFdpZFFJellvbmo3QVFma0thdTNkVVhSNW5DTE1XaGZoMVpCWDlkcXJLdzhINHB4Rm1heVg?oc=5" target="_blank" rel="noopener noreferrer">사회초년생 월급관리 금융강사 출강후기 | 청년청약·저축 - 브런치</a></li><li><a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE54TkpYSVB0R19uU25oWTlBd2ZUR0ZUZXh0VnFQYUNVaVpCMVRlemtaQjVHM2VtbXdySzRaSFFiVHZucEQtV0RoWnFoX01UeFdlSmFYcHpIeXNKa05XTnRHbjZQZkkwZmlBM3R1M9IBcEFVX3lxTE9makRTbGxPdjJ0MVBqS2JfZnFDQ2pRVXlhbXVZU2t2cDNsWUVkcnYydWZfc2NONEcweFRUSjJTLWwtT0xIMzVXOXJZVHRSbDR0RU9iRkctYXRQS3p4QjJzZmVaUnRjdnJlTE9tVko5aTY?oc=5" target="_blank" rel="noopener noreferrer">세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스</a></li><li><a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE10RHR1eWRsRVJmS01rQ3VUelJUeWlDRDhEcFdNWHRsNFlVUDhtQTEwRXp4WDJuLVFpeHBDLXpQc2U3TEs5b1hER2VSVzBaR21scXZQdU00cUFaeDRVM0Nja1B1eWx3ay05Z1E?oc=5" target="_blank" rel="noopener noreferrer">민주, 260쪽 조희대 탄핵안…“실효적 통제 수단은 탄핵뿐” - 한겨레</a></li></ul>
     </section>
     <div id="postList">
-      <section class="post-card" data-slug="20261208-133042-1300" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [실전 정리] 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 미디어스 생활꿀팁 가성비 실전정리" data-tags="생활꿀팁|가성비|실전정리">
+      <section class="post-card" data-slug="20261208-134446-post-86057" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 월급 타자마자 etf 사지 마라? 청년들이 반드시 알아야 할 금융 수업 충격 후기 금융강사가 직접 밝힌 청년 금융교육 현장 출강 후기! 절약부터 etf 투자까지, 자산 형성의 숨은 함정과 성공 법칙을 10년 차 컨설턴트가 완벽 해부합니다. 청년금융교육 etf투자 자산관리 재테크전략 금융강사후기" data-tags="청년금융교육|ETF투자|자산관리|재테크전략|금융강사후기">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-134446-post-86057.html">
+                  <img class="card-thumb" src="images/20261208-134446-post-86057.svg" alt="월급 타자마자 ETF 사지 마라? 청년들이 반드시 알아야 할 금융 수업 충격 후기" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-134446-post-86057.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">취업·자격증·지원금</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-134446-post-86057.html" style="text-decoration:none;color:inherit;">월급 타자마자 ETF 사지 마라? 청년들이 반드시 알아야 할 금융 수업 충격 후기</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">금융강사가 직접 밝힌 청년 금융교육 현장 출강 후기! 절약부터 ETF 투자까지, 자산 형성의 숨은 함정과 성공 법칙을 10년 차 컨설턴트가 완벽 해부합니다.</p>
+                  <div class="tags"><span class="tag">#청년금융교육</span><span class="tag">#ETF투자</span><span class="tag">#자산관리</span><span class="tag">#재테크전략</span><span class="tag">#금융강사후기</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-134427-post-37785" data-category="IT·AI실무" data-search="it·ai실무 월 구독료 반토막 내는 aws 퀵… 개발자들 &#x27;비상&#x27; 걸린 이유 aws가 야심 차게 내놓은 ai 네이티브 생산성 툴 &#x27;aws 퀵&#x27; 업데이트의 핵심 기능과 비용 절감 효과, 도입 시 주의할 함정 3가지를 완벽 분석합니다. aws aws퀵 생산성툴 인공지능 클라우드" data-tags="AWS|AWS퀵|생산성툴|인공지능|클라우드">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-134427-post-37785.html">
+                  <img class="card-thumb" src="images/20261208-134427-post-37785.svg" alt="월 구독료 반토막 내는 AWS 퀵… 개발자들 &#x27;비상&#x27; 걸린 이유" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-134427-post-37785.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">IT·AI실무</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-134427-post-37785.html" style="text-decoration:none;color:inherit;">월 구독료 반토막 내는 AWS 퀵… 개발자들 &#x27;비상&#x27; 걸린 이유</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">AWS가 야심 차게 내놓은 AI 네이티브 생산성 툴 &#x27;AWS 퀵&#x27; 업데이트의 핵심 기능과 비용 절감 효과, 도입 시 주의할 함정 3가지를 완벽 분석합니다.</p>
+                  <div class="tags"><span class="tag">#AWS</span><span class="tag">#AWS퀵</span><span class="tag">#생산성툴</span><span class="tag">#인공지능</span><span class="tag">#클라우드</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-134403-10-13-44" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 10만원 내고 13만원 돌려받는다? 연말정산 &#x27;고향사랑기부&#x27; 44% 혜택의 비밀 연말정산 미리보기 후 세금 폭탄이 걱정된다면 필수! 10만 원 기부 시 100% 세액공제에 30% 답례품까지 얹어주는 고향사랑기부제(위기브) 세제 혜택 및 실전 활용법을 총정리합니다. 연말정산 고향사랑기부제 위기브 세액공제 13월의월급" data-tags="연말정산|고향사랑기부제|위기브|세액공제|13월의월급">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-134403-10-13-44.html">
+                  <img class="card-thumb" src="images/20261208-134403-10-13-44.svg" alt="10만원 내고 13만원 돌려받는다? 연말정산 &#x27;고향사랑기부&#x27; 44% 혜택의 비밀" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-134403-10-13-44.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">취업·자격증·지원금</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-134403-10-13-44.html" style="text-decoration:none;color:inherit;">10만원 내고 13만원 돌려받는다? 연말정산 &#x27;고향사랑기부&#x27; 44% 혜택의 비밀</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 7분 읽기</div>
+                  <p style="margin:0;">연말정산 미리보기 후 세금 폭탄이 걱정된다면 필수! 10만 원 기부 시 100% 세액공제에 30% 답례품까지 얹어주는 고향사랑기부제(위기브) 세제 혜택 및 실전 활용법을 총정리합니다.</p>
+                  <div class="tags"><span class="tag">#연말정산</span><span class="tag">#고향사랑기부제</span><span class="tag">#위기브</span><span class="tag">#세액공제</span><span class="tag">#13월의월급</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-134314-post-2265" data-category="실시간·이슈" data-search="실시간·이슈 사상 초유 260쪽 조희대 탄핵안 발의… 사법부 마비 &#x27;시한폭탄&#x27; 터지나? 더불어민주당의 260쪽 분량 조희대 대법원장 탄핵안 발의 배경부터 유엔 우려 표명, 사법부 내 반발까지 쟁점과 파장을 철저히 분석합니다. 조희대탄핵 더불어민주당 사법부독립 법사위 정치리스크" data-tags="조희대탄핵|더불어민주당|사법부독립|법사위|정치리스크">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-134314-post-2265.html">
+                  <img class="card-thumb" src="images/20261208-134314-post-2265.svg" alt="사상 초유 260쪽 조희대 탄핵안 발의… 사법부 마비 &#x27;시한폭탄&#x27; 터지나?" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-134314-post-2265.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">실시간·이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-134314-post-2265.html" style="text-decoration:none;color:inherit;">사상 초유 260쪽 조희대 탄핵안 발의… 사법부 마비 &#x27;시한폭탄&#x27; 터지나?</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 4분 읽기</div>
+                  <p style="margin:0;">더불어민주당의 260쪽 분량 조희대 대법원장 탄핵안 발의 배경부터 유엔 우려 표명, 사법부 내 반발까지 쟁점과 파장을 철저히 분석합니다.</p>
+                  <div class="tags"><span class="tag">#조희대탄핵</span><span class="tag">#더불어민주당</span><span class="tag">#사법부독립</span><span class="tag">#법사위</span><span class="tag">#정치리스크</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-133042-1300" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [실전 정리] 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 미디어스 생활꿀팁 가성비 실전정리" data-tags="생활꿀팁|가성비|실전정리">
               <div class="post-card-grid">
                 <a class="card-thumb-link" href="posts/20261208-133042-1300.html">
                   <img class="card-thumb" src="https://live.staticflickr.com/7511/27570026064_ae46e0f8ab_b.jpg" alt="[실전 정리] 세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-133042-1300.svg';">
