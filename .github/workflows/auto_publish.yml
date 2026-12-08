@@ -1,0 +1,42 @@
+name: Daily Auto Revenue Publisher
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Auto Revenue Bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
+          ADSENSE_SLOT_ID: ${{ secrets.ADSENSE_SLOT_ID }}
+          AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
+          AFFILIATE_TITLE: ${{ secrets.AFFILIATE_TITLE }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SITE_NAME: "데일리 트렌드 브리핑"
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 auto_revenue_bot.py --limit 2
+
+      - name: Commit & Push generated site
+        run: |
+          git config user.name "auto-revenue-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add site data
+          git diff --staged --quiet || git commit -m "chore: auto-publish daily trend posts"
+          git push
