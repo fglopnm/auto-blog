@@ -9,21 +9,10 @@ Auto Revenue Bot (자동화 수익형 콘텐츠 발행 파이프라인)
 1. 최신 트렌드/뉴스 RSS 자동 수집 (SQLite 중복 발행 방지)
 2. Gemini API로 오리지널 SEO 블로그 글 + 텔레그램 요약 자동 생성
    (신규 AQ. 인증 키용 x-goog-api-key 헤더 및 최신 gemini-3.5-flash-lite 모델 지원)
-3. Google AdSense 광고 슬롯 & 제휴마케팅(쿠팡 파트너스 등) 카드 + 공정위 문구 자동 삽입
+3. Google AdSense 광고 슬롯 + 쿠팡 파트너스 실시간 다이나믹 배너 + 제휴 카드 + 공정위 문구 자동 삽입
 4. 무료 호스팅용 정적 블로그(HTML, index.html, sitemap.xml, rss.xml) 자동 빌드
 5. 선택 연동: 텔레그램 채널 자동 알림 / 워드프레스 REST API 자동 포스팅
 6. `--init-github-actions` 옵션으로 서버비 0원 매일 자동 실행 워크플로 생성
-
-[빠른 시작]
-  1) 데모 실행 (API 키 없이 즉시 테스트):
-     python3 auto_revenue_bot.py --demo
-
-  2) 실제 운영 (환경변수 설정 후 실행):
-     $env:GEMINI_API_KEY="발급받은_제미나이_API_키"
-     python auto_revenue_bot.py --limit 2
-
-  3) GitHub Actions 무료 매일 자동화 설정 파일 생성:
-     python auto_revenue_bot.py --init-github-actions
 """
 
 from __future__ import annotations
@@ -63,7 +52,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/1.1; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/1.2; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -373,15 +362,11 @@ def generate_fallback_post(item: NewsItem) -> GeneratedPost:
 
 
 # =============================================================================
-# 5. 수익화 블록 (애드센스 + 쿠팡 파트너스/제휴 카드) & 정적 블로그 빌더
+# 5. 수익화 블록 (애드센스 + 쿠팡 실시간 다이나믹 배너 + 제휴 카드) & 정적 블로그 빌더
 # =============================================================================
 def build_adsense_block(client_id: str, slot_id: str) -> str:
     if not client_id:
-        return (
-            '<div class="ad-placeholder">'
-            "광고 영역 (환경변수 <code>ADSENSE_CLIENT_ID</code> 설정 시 Google AdSense 자동 노출)"
-            "</div>"
-        )
+        return ""
     slot_attr = f'data-ad-slot="{html.escape(slot_id)}"' if slot_id else ""
     return f"""
     <div class="ad-box">
@@ -396,20 +381,35 @@ def build_adsense_block(client_id: str, slot_id: str) -> str:
     """.strip()
 
 
-def build_affiliate_card(link: str, title: str) -> str:
+def build_coupang_dynamic_banner(banner_html: str) -> str:
+    if not banner_html:
+        return ""
+    return f"""
+    <section class="dynamic-banner-box">
+      <div class="affiliate-badge">실시간 추천 상품</div>
+      <div class="dynamic-banner-inner">{banner_html}</div>
+      <p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>
+    </section>
+    """.strip()
+
+
+def build_affiliate_card(link: str, title: str, show_ftc: bool = True) -> str:
     if not link:
         return ""
     safe_link = html.escape(link, quote=True)
-    safe_title = html.escape(title or "관련 인기 추천 상품 보러가기")
+    safe_title = html.escape(title or "오늘의 쿠팡 타임특가·골드박스 보러가기")
+    ftc_html = (
+        f'<p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>' if show_ftc else ""
+    )
     return f"""
     <aside class="affiliate-card">
       <div class="affiliate-badge">추천 링크</div>
       <h3>{safe_title}</h3>
-      <p>이 글의 주제와 관련된 실용 아이템을 한눈에 비교해 보세요.</p>
+      <p>오늘의 인기 특가와 실시간 베스트 상품을 한눈에 확인해 보세요.</p>
       <a class="cta-btn" href="{safe_link}" target="_blank" rel="noopener noreferrer nofollow sponsored">
         최저가 및 상세 후기 확인하기 →
       </a>
-      <p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>
+      {ftc_html}
     </aside>
     """.strip()
 
@@ -428,8 +428,10 @@ h2 { margin-top:1.8em; font-size:1.25rem; border-left:4px solid var(--accent); p
 .meta { color:var(--muted); font-size:.9rem; margin-bottom:18px; }
 .tags { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
 .tag { background:#eff6ff; color:#1d4ed8; font-size:.8rem; padding:3px 10px; border-radius:999px; }
-.ad-box, .ad-placeholder { margin:22px 0; padding:16px; text-align:center; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:10px; color:var(--muted); font-size:.88rem; }
-.affiliate-card { margin:28px 0; padding:22px; background:linear-gradient(135deg,#eff6ff,#f8fafc); border:1px solid #bfdbfe; border-radius:14px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:#f8fafc; border-radius:10px; }
+.dynamic-banner-box { margin:26px 0; padding:18px; background:#ffffff; border:1px solid #bfdbfe; border-radius:14px; text-align:center; }
+.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; }
+.affiliate-card { margin:24px 0; padding:22px; background:linear-gradient(135deg,#eff6ff,#f8fafc); border:1px solid #bfdbfe; border-radius:14px; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:#1d4ed8; }
@@ -446,6 +448,7 @@ def render_post_html(
     adsense_slot: str,
     affiliate_link: str,
     affiliate_title: str,
+    coupang_banner_html: str,
 ) -> str:
     adsense_head = (
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
@@ -455,7 +458,12 @@ def render_post_html(
     )
     tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in post.tags)
     top_ad = build_adsense_block(adsense_client, adsense_slot)
-    aff_card = build_affiliate_card(affiliate_link, affiliate_title)
+    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    aff_card = build_affiliate_card(
+        affiliate_link,
+        affiliate_title,
+        show_ftc=not bool(dynamic_banner),
+    )
 
     return f"""<!doctype html>
 <html lang="ko">
@@ -476,6 +484,7 @@ def render_post_html(
       <div class="tags">{tags_html}</div>
       {top_ad}
       <div class="content">{post.body_html}</div>
+      {dynamic_banner}
       {aff_card}
       <div class="source-box">
         참고 원문: <a href="{html.escape(post.source_link, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(post.source_title)}</a>
@@ -493,6 +502,7 @@ def rebuild_site_indexes(
     posts: list[dict[str, Any]],
     site_name: str,
     site_url: str,
+    coupang_banner_html: str = "",
 ) -> None:
     site_url_clean = site_url.rstrip("/")
 
@@ -510,6 +520,7 @@ def rebuild_site_indexes(
             """.strip()
         )
 
+    home_banner = build_coupang_dynamic_banner(coupang_banner_html)
     index_html = f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -522,6 +533,7 @@ def rebuild_site_indexes(
 <body>
   <header><div class="wrap"><a href="index.html">{html.escape(site_name)}</a></div></header>
   <main class="wrap">
+    {home_banner}
     {"".join(cards) if cards else "<p>아직 발행된 글이 없습니다.</p>"}
   </main>
   <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
@@ -603,11 +615,18 @@ def publish_to_wordpress(
     wp_app_password: str,
     affiliate_link: str,
     affiliate_title: str,
+    coupang_banner_html: str,
 ) -> None:
     if not (wp_url and wp_user and wp_app_password):
         return
     endpoint = f"{wp_url.rstrip('/')}/wp-json/wp/v2/posts"
-    content = post.body_html + "\n" + build_affiliate_card(affiliate_link, affiliate_title)
+    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    aff_card = build_affiliate_card(
+        affiliate_link,
+        affiliate_title,
+        show_ftc=not bool(dynamic_banner),
+    )
+    content = "\n".join(part for part in [post.body_html, dynamic_banner, aff_card] if part)
     auth = base64.b64encode(f"{wp_user}:{wp_app_password}".encode("utf-8")).decode("ascii")
     payload = json.dumps(
         {
@@ -665,6 +684,7 @@ jobs:
           ADSENSE_SLOT_ID: ${{ secrets.ADSENSE_SLOT_ID }}
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
           AFFILIATE_TITLE: ${{ secrets.AFFILIATE_TITLE }}
+          COUPANG_BANNER_HTML: ${{ secrets.COUPANG_BANNER_HTML }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "데일리 트렌드 브리핑"
@@ -735,7 +755,7 @@ def main() -> int:
         return 0
 
     site_name = os.getenv("SITE_NAME", "데일리 트렌드 브리핑")
-    site_url = os.getenv("SITE_URL", "https://your-username.github.io/your-repo")
+    site_url = os.getenv("SITE_URL", "https://your-username.github.io/your-repo/site")
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODELS[0]).strip()
     adsense_client = os.getenv("ADSENSE_CLIENT_ID", "").strip()
@@ -744,7 +764,10 @@ def main() -> int:
         "AFFILIATE_LINK",
         "https://link.coupang.com/a/example" if args.demo else "",
     ).strip()
-    affiliate_title = os.getenv("AFFILIATE_TITLE", "오늘의 추천 인기 아이템 보기").strip()
+    affiliate_title = os.getenv(
+        "AFFILIATE_TITLE", "오늘의 쿠팡 타임특가·골드박스 보러가기"
+    ).strip()
+    coupang_banner_html = os.getenv("COUPANG_BANNER_HTML", "").strip()
     tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     wp_url = os.getenv("WP_URL", "").strip()
@@ -788,6 +811,7 @@ def main() -> int:
             adsense_slot=adsense_slot,
             affiliate_link=affiliate_link,
             affiliate_title=affiliate_title,
+            coupang_banner_html=coupang_banner_html,
         )
         out_file = posts_dir / f"{post.slug}.html"
         out_file.write_text(html_doc, encoding="utf-8")
@@ -802,12 +826,26 @@ def main() -> int:
             print(f"[경고] 텔레그램 발행 실패: {exc}", file=sys.stderr)
 
         try:
-            publish_to_wordpress(post, wp_url, wp_user, wp_pass, affiliate_link, affiliate_title)
+            publish_to_wordpress(
+                post,
+                wp_url,
+                wp_user,
+                wp_pass,
+                affiliate_link,
+                affiliate_title,
+                coupang_banner_html,
+            )
         except Exception as exc:
             print(f"[경고] 워드프레스 발행 실패: {exc}", file=sys.stderr)
 
     all_posts = db.list_recent_posts(limit=100)
-    rebuild_site_indexes(args.output_dir, all_posts, site_name, site_url)
+    rebuild_site_indexes(
+        args.output_dir,
+        all_posts,
+        site_name,
+        site_url,
+        coupang_banner_html=coupang_banner_html,
+    )
     print(f"[완료] 신규 {published_count}건 발행 / 전체 인덱스 {len(all_posts)}건 업데이트 완료")
     print(f"[미리보기] {(args.output_dir / 'index.html').resolve()}")
     return 0
