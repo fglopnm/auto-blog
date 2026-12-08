@@ -779,10 +779,15 @@ def build_adsense_block(client_id: str, slot_id: str) -> str:
 def build_coupang_dynamic_banner(banner_html: str) -> str:
     if not banner_html:
         return ""
+    responsive_html = re.sub(
+        r'"width"\s*:\s*"?\d+"?',
+        '"width":String(Math.min(680,Math.max(280,(window.innerWidth||360)-68)))',
+        banner_html,
+    )
     return f"""
     <section class="dynamic-banner-box">
       <div class="affiliate-badge">실시간 추천 상품</div>
-      <div class="dynamic-banner-inner">{banner_html}</div>
+      <div class="dynamic-banner-inner">{responsive_html}</div>
       <p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>
     </section>
     """.strip()
@@ -1082,7 +1087,8 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
 .ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
-.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
+.dynamic-banner-inner { display:block; width:100%; text-align:center; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
+.dynamic-banner-inner iframe { max-width:100% !important; margin:0 auto; display:block; }
 .affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
