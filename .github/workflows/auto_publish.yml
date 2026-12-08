@@ -39,6 +39,10 @@ jobs:
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
           AFFILIATE_TITLE: ${{ secrets.AFFILIATE_TITLE }}
           COUPANG_BANNER_HTML: ${{ secrets.COUPANG_BANNER_HTML }}
+          CATEGORY_AFFILIATES_JSON: ${{ secrets.CATEGORY_AFFILIATES_JSON }}
+          TENPING_LINK: ${{ secrets.TENPING_LINK }}
+          ADPICK_LINK: ${{ secrets.ADPICK_LINK }}
+          LINKPRICE_LINK: ${{ secrets.LINKPRICE_LINK }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
