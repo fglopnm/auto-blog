@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v2.7 (카테고리별 다중 제휴 마켓 라우팅 + 쿠팡/텐핑/애드픽/링크프라이스 통합)
+Auto Revenue Bot v2.8 (애드센스·제휴 승인용 필수 페이지 about/privacy/contact + robots.txt 자동 생성)
 ==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
@@ -94,7 +94,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/2.7; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/2.8; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -137,10 +137,10 @@ CATEGORY_PLATFORM_PRESETS: dict[str, dict[str, str]] = {
 
 # 유명 블로그 스타일 자동 카테고리 규칙
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
+    ("뷰티·헬스", ("올리브영", "뷰티", "화장품", "스킨케어", "메이크업", "패션", "코디", "영양제", "건기식", "다이어트", "건강", "운동", "홈트")),
     ("다이소·생활꿀템", ("다이소", "생활", "자취", "주방", "청소", "수납", "다이클로", "패딩", "와츠", "100엔", "꿀템", "품절")),
     ("편의점·식품신상", ("편의점", "gs25", "cu", "세븐일레븐", "이마트24", "코스트코", "간식", "케이크", "와인", "위스키", "음료", "먹거리", "신상")),
     ("취업·자격증·지원금", ("직장인", "자격증", "국비", "취업", "이직", "연말정산", "실업급여", "지원금", "소상공인", "환급", "청년", "근로", "연봉", "세금", "절세", "알바", "월세", "k패스", "청약", "부업", "창업")),
-    ("뷰티·헬스", ("올리브영", "뷰티", "화장품", "스킨케어", "영양제", "건기식", "건강", "운동", "홈트")),
     ("IT·AI실무", ("ai", "인공지능", "제미나이", "챗gpt", "노트북", "스마트폰", "이어폰", "가전", "청소기", "키보드", "배터리", "전기차", "보안", "페이코", "생산성", "앱")),
     ("경제·핫이슈", ("비트코인", "코인", "주식", "금융", "경제", "부동산", "환율", "금리", "할인", "특가", "가성비", "공과금")),
 ]
@@ -1756,7 +1756,7 @@ def render_post_html(
   </main>
   {floating_next_html}
   <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
-  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · Automated Knowledge &amp; Deals Hub</footer>
+  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="../about.html">소개</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../contact.html">문의</a></footer>
   <script>{THEME_TOGGLE_JS}</script>
   <script>{POST_INTERACTIVE_JS}</script>
 </body>
@@ -2018,6 +2018,149 @@ def build_featured_box(posts: list[dict[str, Any]]) -> str:
     """.strip()
 
 
+def render_trust_page_shell(
+    page_title: str,
+    meta_desc: str,
+    canonical_url: str,
+    site_name: str,
+    body_html: str,
+) -> str:
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(page_title)} | {html.escape(site_name)}</title>
+  <meta name="description" content="{html.escape(meta_desc)}">
+  <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
+  <script>{THEME_INIT_JS}</script>
+  <style>{BASE_CSS}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <a href="index.html">{html.escape(site_name)}</a>
+      <div class="header-actions">
+        <a class="home-pill" href="index.html">🔍 전체 목록</a>
+        <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <article>
+      <h1>{html.escape(page_title)}</h1>
+      <div class="content">{body_html}</div>
+    </article>
+  </main>
+  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="contact.html">문의</a> · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
+  <script>{THEME_TOGGLE_JS}</script>
+</body>
+</html>
+"""
+
+
+def build_static_trust_pages(
+    site_dir: Path,
+    site_name: str,
+    site_url_clean: str,
+    contact_email: str = "",
+) -> None:
+    """애드센스 및 제휴 마케팅 심사에 필요한 about.html, privacy.html, contact.html, robots.txt를 생성합니다."""
+    today_str = dt.datetime.now().strftime("%Y년 %m월 %d일")
+    contact_line = (
+        f'<a href="mailto:{html.escape(contact_email, quote=True)}">{html.escape(contact_email)}</a>'
+        if contact_email
+        else '<a href="contact.html">문의하기 페이지</a>'
+    )
+
+    about_body = f"""
+    <p><strong>{html.escape(site_name)}</strong>은 일상생활에 바로 도움이 되는 <strong>생활 가성비 꿀템, 정부지원금·자격증·연말정산, IT·AI 실무 활용법, 생활비 절약 정보</strong>를 한눈에 정리해 제공하는 실용 정보 포털입니다.</p>
+    <h2>운영 원칙</h2>
+    <ul>
+      <li><strong>핵심 요약 우선:</strong> 바쁜 독자가 1분 안에 핵심을 파악할 수 있도록 상단 요약과 체크리스트를 제공합니다.</li>
+      <li><strong>원문 출처 명시:</strong> 모든 정보성 콘텐츠는 참고한 공식 발표·보도자료 원문 링크를 하단에 함께 표기합니다.</li>
+      <li><strong>투명한 제휴 고지:</strong> 일부 게시글에는 쿠팡 파트너스, 텐핑, 애드픽 등 제휴 마케팅 링크 및 광고 배너가 포함될 수 있으며, 이에 따른 일정액의 수수료를 제공받을 수 있음을 명확히 고지합니다.</li>
+    </ul>
+    <h2>문의 및 제보</h2>
+    <p>콘텐츠 정정 요청, 저작권·삭제 요청 또는 제휴 문의는 {contact_line}를 통해 언제든 전달해 주시기 바랍니다.</p>
+    """
+
+    privacy_body = f"""
+    <p><strong>{html.escape(site_name)}</strong>({html.escape(site_url_clean)})은 방문자의 개인정보를 중요하게 생각하며 관련 법령을 준수합니다.</p>
+    <h2>1. 수집하는 정보 및 브라우저 저장소(localStorage)</h2>
+    <p>본 사이트는 별도의 회원가입이나 로그인 기능을 운영하지 않으며, 이름·주민등록번호 등 민감한 개인정보를 서버에 직접 저장하지 않습니다. 다만 다크모드 설정, 글자 크기, 찜한 글 목록, 최근 본 글, 자가진단 체크리스트 상태는 방문자 본인의 브라우저 <code>localStorage</code>에만 저장되며 외부 서버로 전송되지 않습니다.</p>
+    <h2>2. 제3자 광고 및 쿠키(Cookie) 사용 안내</h2>
+    <ul>
+      <li>본 사이트는 <strong>Google AdSense</strong>, <strong>카카오 애드핏</strong>, <strong>쿠팡 파트너스</strong> 및 기타 제휴 마케팅 프로그램을 통해 맞춤형 광고를 게재할 수 있습니다.</li>
+      <li>Google을 포함한 제3자 광고 사업자는 방문자의 이전 웹사이트 방문 기록을 바탕으로 맞춤형 광고를 제공하기 위해 쿠키(Cookie)를 사용할 수 있습니다.</li>
+      <li>방문자는 <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 광고 설정</a>에서 언제든 맞춤형 광고를 거부하거나 브라우저 설정을 통해 쿠키 저장을 차단할 수 있습니다.</li>
+    </ul>
+    <h2>3. 외부 링크 및 면책</h2>
+    <p>본 사이트에 포함된 외부 출처 및 제휴 링크를 통해 이동한 타 사이트의 개인정보 처리방침과 서비스 운영에 대해서는 해당 사이트의 정책이 적용됩니다.</p>
+    <h2>4. 개인정보 관련 문의</h2>
+    <p>개인정보 보호 및 게시글 관련 문의는 {contact_line}로 연락해 주세요.</p>
+    <p style="color:var(--muted);font-size:.9rem;">시행일자: {today_str}</p>
+    """
+
+    email_block = (
+        f'<p><strong>이메일 문의:</strong> <a href="mailto:{html.escape(contact_email, quote=True)}">{html.escape(contact_email)}</a></p>'
+        if contact_email
+        else '<p><strong>안내:</strong> 운영자 이메일을 GitHub Secrets의 <code>CONTACT_EMAIL</code>에 등록하시면 이 영역에 바로가기 이메일 주소가 자동으로 표시됩니다.</p>'
+    )
+    contact_body = f"""
+    <p><strong>{html.escape(site_name)}</strong>을 이용해 주셔서 감사합니다. 아래 내용에 해당하는 경우 언제든 편하게 연락해 주세요.</p>
+    <h2>문의 가능한 내용</h2>
+    <ul>
+      <li>게시글 내용 오류 제보 및 정보 업데이트 요청</li>
+      <li>저작권 관련 문의 및 게시 중단 요청</li>
+      <li>광고·제휴 및 콘텐츠 협업 문의</li>
+    </ul>
+    <h2>연락처</h2>
+    {email_block}
+    <p>접수된 문의는 확인 후 영업일 기준 순차적으로 답변드리며, 수정이 필요한 콘텐츠는 즉시 반영하겠습니다.</p>
+    """
+
+    (site_dir / "about.html").write_text(
+        render_trust_page_shell(
+            "블로그 소개",
+            f"{site_name} 소개 및 운영 원칙 안내",
+            f"{site_url_clean}/about.html",
+            site_name,
+            about_body,
+        ),
+        encoding="utf-8",
+    )
+    (site_dir / "privacy.html").write_text(
+        render_trust_page_shell(
+            "개인정보처리방침",
+            f"{site_name} 개인정보처리방침 및 쿠키·광고 안내",
+            f"{site_url_clean}/privacy.html",
+            site_name,
+            privacy_body,
+        ),
+        encoding="utf-8",
+    )
+    (site_dir / "contact.html").write_text(
+        render_trust_page_shell(
+            "문의하기",
+            f"{site_name} 문의 및 제휴·정정 요청 안내",
+            f"{site_url_clean}/contact.html",
+            site_name,
+            contact_body,
+        ),
+        encoding="utf-8",
+    )
+
+    robots_txt = (
+        "User-agent: *\n"
+        "Allow: /\n\n"
+        "User-agent: Mediapartners-Google\n"
+        "Allow: /\n\n"
+        f"Sitemap: {site_url_clean}/sitemap.xml\n"
+    )
+    (site_dir / "robots.txt").write_text(robots_txt, encoding="utf-8")
+
+
 def rebuild_site_indexes(
     site_dir: Path,
     posts: list[dict[str, Any]],
@@ -2025,6 +2168,7 @@ def rebuild_site_indexes(
     site_url: str,
     coupang_banner_html: str = "",
     curated_items: list[NewsItem] | None = None,
+    contact_email: str = "",
 ) -> None:
     site_url_clean = site_url.rstrip("/")
     images_dir = site_dir / "images"
@@ -2165,7 +2309,7 @@ def rebuild_site_indexes(
     </div>
   </main>
   <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
-  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
+  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="contact.html">문의</a> · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
   <script>{THEME_TOGGLE_JS}</script>
   <script>{INDEX_SEARCH_JS}</script>
 </body>
@@ -2173,7 +2317,19 @@ def rebuild_site_indexes(
 """
     (site_dir / "index.html").write_text(index_html, encoding="utf-8")
 
-    url_entries = [f"<url><loc>{html.escape(site_url_clean)}/</loc></url>"]
+    build_static_trust_pages(
+        site_dir=site_dir,
+        site_name=site_name,
+        site_url_clean=site_url_clean,
+        contact_email=contact_email,
+    )
+
+    url_entries = [
+        f"<url><loc>{html.escape(site_url_clean)}/</loc></url>",
+        f"<url><loc>{html.escape(site_url_clean)}/about.html</loc></url>",
+        f"<url><loc>{html.escape(site_url_clean)}/privacy.html</loc></url>",
+        f"<url><loc>{html.escape(site_url_clean)}/contact.html</loc></url>",
+    ]
     for p in posts:
         loc = f"{site_url_clean}/posts/{p['slug']}.html"
         lastmod = p["created_at"][:10]
@@ -2324,6 +2480,7 @@ jobs:
           LINKPRICE_LINK: ${{ secrets.LINKPRICE_LINK }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
           SITE_URL: ${{ vars.SITE_URL }}
         run: python3 auto_revenue_bot.py --limit 4 --output-dir .
@@ -2332,7 +2489,7 @@ jobs:
         run: |
           git config user.name "auto-revenue-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add index.html posts images sitemap.xml rss.xml data google*.html naver*.html 2>/dev/null || git add -A
+          git add index.html about.html privacy.html contact.html robots.txt posts images sitemap.xml rss.xml data google*.html naver*.html 2>/dev/null || git add -A
           git diff --staged --quiet || git commit -m "chore: auto-publish enriched SEO posts"
           git push
 """
@@ -2393,6 +2550,7 @@ def main() -> int:
 
     site_name = os.getenv("SITE_NAME", "오늘의 품절·실전꿀팁 포털")
     site_url = os.getenv("SITE_URL", "https://dailykkultip.com")
+    contact_email = os.getenv("CONTACT_EMAIL", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODELS[0]).strip()
     pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
@@ -2528,6 +2686,7 @@ def main() -> int:
         site_url,
         coupang_banner_html=coupang_banner_html,
         curated_items=items,
+        contact_email=contact_email,
     )
     print(f"[완료] 신규 {published_count}건 발행 / 전체 인덱스 {len(all_posts)}건 업데이트 완료")
     print(f"[미리보기] {(args.output_dir / 'index.html').resolve()}")
