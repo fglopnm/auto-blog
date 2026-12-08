@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v3.0 (전 카테고리 쿠팡+텐핑+애드픽 멀티 파트너 노출 + 모바일 반응형 배너)
+Auto Revenue Bot v3.2 (텐핑·애드픽 실제 광고 이미지 클릭 연동 + 공정위 문구 강화)
 ==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
@@ -94,11 +94,11 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/3.0; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/3.2; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
-    "이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, "
+    "이 포스팅은 쿠팡 파트너스·텐핑·애드픽 등 제휴 마케팅 활동의 일환으로, "
     "이에 따른 일정액의 수수료를 제공받을 수 있습니다."
 )
 
@@ -925,6 +925,7 @@ def resolve_affiliate_for_category(
     tenping_link: str = "",
     adpick_link: str = "",
     linkprice_link: str = "",
+    images_dir: Path | None = None,
 ) -> dict[str, str]:
     """카테고리별로 쿠팡/텐핑/애드픽/링크프라이스 등 최적의 제휴 링크와 문구를 선택합니다."""
     default_copy_title, default_copy_desc = get_category_affiliate_copy(category, default_title)
@@ -942,6 +943,7 @@ def resolve_affiliate_for_category(
             "desc": cfg.get("desc") or preset.get("desc") or default_copy_desc,
             "cta": cfg.get("cta") or preset.get("cta") or ("최저가 및 상세 후기 확인하기 →" if is_coupang else "혜택 자세히 확인하기 →"),
             "badge": cfg.get("badge") or (f"{platform} 추천" if not is_coupang else "맞춤 추천 특가"),
+            "image": cfg.get("image", "") or resolve_local_partner_image(platform, images_dir),
             "disclosure": FTC_DISCLOSURE_KO if is_coupang else FTC_DISCLOSURE_GENERAL_KO,
         }
 
@@ -994,6 +996,64 @@ def resolve_affiliate_for_category(
         "badge": "맞춤 추천 특가" if is_coupang else "제휴몰 추천 특가",
         "disclosure": FTC_DISCLOSURE_KO if is_coupang else FTC_DISCLOSURE_GENERAL_KO,
     }
+
+
+def resolve_local_partner_image(platform: str, images_dir: Path | None) -> str:
+    if not images_dir:
+        return ""
+    if "텐핑" in platform:
+        for name in ("ad_tenping.jpg", "ad_tenping.png", "ad_tenping.webp"):
+            if (images_dir / name).exists():
+                return f"../images/{name}"
+    if "애드픽" in platform:
+        for name in ("ad_adpick.jpg", "ad_adpick.png", "ad_adpick.webp"):
+            if (images_dir / name).exists():
+                return f"../images/{name}"
+    return ""
+
+
+def build_partner_visual_banner(
+    platform: str,
+    title: str = "",
+    image_url: str = "",
+    compact: bool = False,
+) -> str:
+    """텐핑·애드픽·쿠팡 광고 카드 상단에 들어가는 반응형 광고 배너 이미지를 생성합니다."""
+    if image_url:
+        cls = "partner-banner-img compact" if compact else "partner-banner-img"
+        return (
+            f'<img class="{cls}" src="{html.escape(image_url, quote=True)}" '
+            f'alt="{html.escape(platform)} 광고 배너" loading="lazy">'
+        )
+
+    if "텐핑" in platform:
+        c1, c2 = "#2563eb", "#4f46e5"
+        icon, tag, sub = "📱", "TENPING PARTNER", "스마트 디바이스 · 실속 제휴 혜택"
+    elif "애드픽" in platform:
+        c1, c2 = "#ec4899", "#8b5cf6"
+        icon, tag, sub = "🛍️", "ADPICK SPECIAL", "인기 브랜드 · 트렌드 특가 모음"
+    elif "링크프라이스" in platform:
+        c1, c2 = "#059669", "#0d9488"
+        icon, tag, sub = "🏷️", "LINKPRICE MALL", "공식 제휴몰 · 할인 프로모션"
+    else:
+        c1, c2 = "#f97316", "#e11d48"
+        icon, tag, sub = "⚡", "COUPANG PARTNERS", "오늘의 실시간 타임특가 · 골드박스"
+
+    if compact and title:
+        short_sub = re.sub(r"[\U00010000-\U0010ffff]", "", title).strip()[:24]
+        if short_sub:
+            sub = short_sub
+
+    cls = "partner-visual-banner compact" if compact else "partner-visual-banner"
+    return (
+        f'<div class="{cls}" style="background:linear-gradient(135deg,{c1},{c2});" aria-hidden="true">'
+        f'  <div class="pv-left">'
+        f'    <span class="pv-tag">{html.escape(tag)}</span>'
+        f'    <strong class="pv-sub">{html.escape(sub)}</strong>'
+        f'  </div>'
+        f'  <span class="pv-icon">{icon}</span>'
+        f'</div>'
+    )
 
 
 def build_top_affiliate_strip(
@@ -1051,8 +1111,21 @@ def build_affiliate_card(
     badge_text = aff.get("badge") or "맞춤 추천 특가"
     disclosure = aff.get("disclosure") or FTC_DISCLOSURE_KO
     ftc_html = f'<p class="ftc-note">{html.escape(disclosure)}</p>' if show_ftc else ""
+    banner_visual = build_partner_visual_banner(
+        platform=aff.get("platform", "쿠팡"),
+        title=resolved_title,
+        image_url=aff.get("image", ""),
+        compact=False,
+    )
+    clickable_banner = (
+        f'<a class="partner-banner-link" href="{safe_link}" target="_blank" '
+        f'rel="noopener noreferrer nofollow sponsored">{banner_visual}</a>'
+        if banner_visual
+        else ""
+    )
     return f"""
     <aside class="affiliate-card">
+      {clickable_banner}
       <div class="affiliate-badge">{html.escape(badge_text)}</div>
       <h3>{html.escape(resolved_title)}</h3>
       <p>{html.escape(resolved_desc)}</p>
@@ -1072,18 +1145,19 @@ def build_extra_partners_box(
     category_affiliates: dict[str, dict[str, str]] | None = None,
     tenping_link: str = "",
     adpick_link: str = "",
+    images_dir: Path | None = None,
 ) -> str:
     """현재 글의 메인 제휴 카드 외에 등록된 타 제휴 파트너(쿠팡·텐핑·애드픽)도 모든 카테고리에 함께 노출합니다."""
     candidates: list[dict[str, str]] = []
     seen_links: set[str] = set()
 
-    def _add_candidate(platform: str, link: str, title: str, cta: str) -> None:
+    def _add_candidate(platform: str, link: str, title: str, cta: str, image: str = "") -> None:
         if not link or link in seen_links:
             return
         if platform == primary_platform:
             return
         seen_links.add(link)
-        candidates.append({"platform": platform, "link": link, "title": title, "cta": cta})
+        candidates.append({"platform": platform, "link": link, "title": title, "cta": cta, "image": image})
 
     if category_affiliates:
         for cat_key, cfg in category_affiliates.items():
@@ -1094,6 +1168,7 @@ def build_extra_partners_box(
                 cfg.get("link", ""),
                 cfg.get("title") or preset.get("title") or f"{plat} 추천 혜택",
                 cfg.get("cta") or preset.get("cta") or "혜택 보기 →",
+                cfg.get("image", "") or resolve_local_partner_image(plat, images_dir),
             )
 
     if tenping_link:
@@ -1102,6 +1177,7 @@ def build_extra_partners_box(
             tenping_link,
             "💼 놓치면 아쉬운 추천 제휴 혜택 바로 보기",
             "혜택 확인하기 →",
+            resolve_local_partner_image("텐핑", images_dir),
         )
     if adpick_link:
         _add_candidate(
@@ -1109,6 +1185,7 @@ def build_extra_partners_box(
             adpick_link,
             "✨ 인기 앱·쇼핑 제휴 특가 모아보기",
             "특가 보러가기 →",
+            resolve_local_partner_image("애드픽", images_dir),
         )
     if default_link:
         coupang_title, _ = get_category_affiliate_copy(category, default_title)
@@ -1119,9 +1196,16 @@ def build_extra_partners_box(
 
     cards_html = []
     for c in candidates[:3]:
+        mini_visual = build_partner_visual_banner(
+            platform=c["platform"],
+            title=c["title"],
+            image_url=c.get("image", ""),
+            compact=True,
+        )
         cards_html.append(
             f'<a class="partner-mini-card" href="{html.escape(c["link"], quote=True)}" '
             f'target="_blank" rel="noopener noreferrer nofollow sponsored">'
+            f"{mini_visual}"
             f'<span class="partner-mini-badge">{html.escape(c["platform"])}</span>'
             f'<span class="partner-mini-title">{html.escape(c["title"])}</span>'
             f'<span class="partner-mini-cta">{html.escape(c["cta"])}</span>'
@@ -1428,6 +1512,17 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .partner-mini-badge { align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--cat-bg); color:var(--cat-text); }
 .partner-mini-title { font-size:.88rem; font-weight:600; line-height:1.4; color:var(--text); }
 .partner-mini-cta { font-size:.8rem; font-weight:700; color:var(--accent); margin-top:auto; }
+.partner-banner-link { display:block; text-decoration:none; }
+.partner-banner-img { width:100%; height:auto; max-height:260px; object-fit:contain; border-radius:10px; margin-bottom:12px; display:block; background:#fff; }
+.partner-banner-img.compact { width:100%; height:130px; object-fit:contain; border-radius:8px; margin-bottom:6px; background:#fff; }
+.partner-visual-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-radius:10px; color:#fff; margin-bottom:12px; text-align:left; }
+.partner-visual-banner.compact { padding:11px 13px; border-radius:8px; margin-bottom:6px; }
+.pv-left { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.pv-tag { font-size:.68rem; font-weight:800; letter-spacing:.05em; opacity:.88; text-transform:uppercase; }
+.pv-sub { font-size:.94rem; font-weight:700; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.partner-visual-banner.compact .pv-sub { font-size:.82rem; }
+.pv-icon { font-size:1.75rem; flex-shrink:0; }
+.partner-visual-banner.compact .pv-icon { font-size:1.35rem; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:var(--accent-hover); }
@@ -2754,6 +2849,7 @@ def main() -> int:
             tenping_link=tenping_link,
             adpick_link=adpick_link,
             linkprice_link=linkprice_link,
+            images_dir=images_dir,
         )
         read_minutes = estimate_reading_minutes(post.body_html)
         recent_before = db.list_recent_posts(limit=10)
@@ -2765,6 +2861,7 @@ def main() -> int:
             category_affiliates=category_affiliates,
             tenping_link=tenping_link,
             adpick_link=adpick_link,
+            images_dir=images_dir,
         )
         html_doc = render_post_html(
             post=post,
