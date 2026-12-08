@@ -43,7 +43,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python3 auto_revenue_bot.py --limit 3 --output-dir .
+        run: python3 auto_revenue_bot.py --limit 4 --output-dir .
 
       - name: Commit & Push generated site
         run: |
