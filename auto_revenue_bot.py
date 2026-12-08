@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v2.3 (10개 단위 페이지네이션 + 심층 SEO/JSON-LD + 6대 분야 멀티 수집 + 편의 UX)
+Auto Revenue Bot v2.5 (체류시간 3대 부스터 + 기자급 제목 + 전문가 리포트 + 10개 단위 페이지네이션)
 ==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
@@ -94,7 +94,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/2.3; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/2.5; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -192,6 +192,7 @@ class GeneratedPost:
     image_url: str = ""
     image_alt: str = ""
     image_credit: str = ""
+    self_check: list[str] | None = None
 
 
 # =============================================================================
@@ -614,10 +615,19 @@ def _call_gemini_model(prompt: str, api_key: str, model: str) -> str:
 
 def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> GeneratedPost:
     prompt = f"""
-당신은 대한민국 상위 1% 정보·생활·실무 전문 파워블로거이자 구글/네이버 SEO 전문 에디터입니다.
-아래 최신 이슈를 바탕으로, 검색 유입 방문자가 끝까지 정독하고 북마크할 만한 **깊이 있고 풍부한 심층 실전 가이드**를 작성하세요.
-원문을 그대로 베끼지 말고, 비전문직·직장인·자영업자·일반 소비자 누구나 바로 따라 할 수 있도록
-구체적인 배경 설명, 상황별 비교표(<table>), 단계별 실행 방법(1단계~3단계), 실수하기 쉬운 주의사항, 자주 묻는 질문(FAQ 4개 이상)을 알차게 구성하세요.
+당신은 대한민국 주요 경제지·IT 매체의 수석 기자이자 해당 분야 10년 차 실무 컨설턴트입니다.
+아래 최신 이슈를 바탕으로, 독자가 클릭하지 않고는 못 배기는 **기자 스타일의 강렬한 제목**과
+비전문가가 읽어도 단번에 핵심 원리·수치·판단 기준을 이해할 수 있는 **전문가 수준의 심층 분석 리포트**를 작성하세요.
+
+[제목 작성 원칙 — 기자급 고클릭 스타일]
+- 단순 요약형 제목 금지! 호기심·긴급성·구체적 손익(숫자/금액/비율)·의외성을 적극 활용하세요.
+- 예시 톤: "안 챙기면 수십만 원 날린다? 2026년 바뀐 ○○ 조건 충격 정리", "직원들도 몰래 쟁여둔다는 그 제품…직접 따져보니 '경악'", "지금 신청 안 하면 끝? ○○ 지원금 숨은 함정 3가지"
+- 단, 본문 주제와 무관한 허위 낚시는 피하고 본문에서 반드시 그 이유를 전문적으로 풀어내세요.
+
+[본문 작성 원칙 — 전문가 심층 분석]
+- 원문을 그대로 베끼지 말고, '왜 이런 현상/제도가 나왔는지(구조·배경)'부터 짚어주세요.
+- 모호한 미사여구("좋습니다", "유용합니다") 대신 구체적 조건, 자격 기준, 비용·절감액, 장단점 트레이드오프를 명확히 제시하세요.
+- <table> 비교표(유형별/조건별/대안별), 1~3단계 실전 적용 절차, 전문가가 경고하는 예외·함정, 고난도 FAQ 4~5개를 포함하세요.
 
 [참고 이슈]
 - 제목: {item.title}
@@ -625,14 +635,15 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
 
 반드시 아래 JSON 형식으로만 응답하세요 (코드블록 없이 순수 JSON):
 {{
-  "title": "검색 클릭을 부르는 자연스러운 한국어 SEO 제목 (45자 이내)",
-  "meta_description": "핵심 이득과 대상이 드러나는 검색 결과 요약문 (120자 이내)",
+  "title": "기자처럼 시선을 확 끄는 자극적·고클릭 한국어 헤드라인 (45자 이내)",
+  "meta_description": "핵심 손익과 긴급성이 드러나는 검색 결과 요약문 (120자 이내)",
   "image_query": "이 글의 주제에 잘 어울리는 무료 스톡 사진 검색용 영어 키워드 2~3단어 (예: minimalist desk laptop, shopping basket store, finance calculator notebook)",
   "tags": ["핵심태그1", "핵심태그2", "핵심태그3", "핵심태그4", "핵심태그5"],
-  "tldr": ["핵심 요약 1줄", "핵심 요약 2줄", "핵심 요약 3줄"],
-  "body_html": "<h2>소제목</h2><p>...</p><table><thead><tr><th>구분</th><th>핵심 내용</th><th>추천 대상</th></tr></thead><tbody>...</tbody></table> 형식의 매우 풍성한 HTML (h2 소제목 5개, 비교표 1개 이상, 단계별 번호 목록, 구체적 수치·예시와 FAQ 4개 포함, 총 2400~3000자 분량)",
-  "checklist": ["독자가 바로 실행할 수 있는 체크 항목 1", "체크 항목 2", "체크 항목 3", "체크 항목 4", "체크 항목 5"],
-  "telegram_summary": "텔레그램 채널용 3줄 핵심 요약 (이모지 적절히 포함)"
+  "tldr": ["핵심 요약 1줄 (구체적 포인트)", "핵심 요약 2줄 (손익·조건)", "핵심 요약 3줄 (행동 지침)"],
+  "body_html": "<h2>소제목</h2><p>...</p><table><thead><tr><th>구분</th><th>핵심 기준 및 수치</th><th>유불리·추천 대상</th></tr></thead><tbody>...</tbody></table> 형식의 전문가급 심층 HTML (h2 소제목 5개, 비교표 1개 이상, 단계별 번호 목록, 예외·함정 분석, FAQ 4~5개 포함, 총 2600~3200자 분량)",
+  "self_check": ["독자가 예/아니오로 10초 만에 진단할 수 있는 질문 1 (예: 최근 6개월 내 해당 조건에 해당한 적이 있다)", "자가진단 질문 2", "자가진단 질문 3"],
+  "checklist": ["독자가 바로 실행할 수 있는 실무 체크 항목 1", "체크 항목 2", "체크 항목 3", "체크 항목 4", "체크 항목 5"],
+  "telegram_summary": "텔레그램 채널용 3줄 핵심 브리핑 (기자 스타일 헤드라인 + 핵심 요약)"
 }}
 """.strip()
 
@@ -684,6 +695,7 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
         source_link=item.link,
         created_at=now_iso,
         image_query=parsed.get("image_query", ""),
+        self_check=parsed.get("self_check", [])[:3],
     )
 
 
@@ -736,6 +748,11 @@ def generate_fallback_post(item: NewsItem) -> GeneratedPost:
         source_link=item.link,
         created_at=now_iso,
         image_query="",
+        self_check=[
+            "현재 생활비·업무 비용을 조금이라도 더 줄이고 싶다",
+            "공식 조건이나 마감 기한을 아직 정확히 확인하지 못했다",
+            "비슷한 대안·혜택을 비교해 가장 유리한 선택을 하고 싶다",
+        ],
     )
 
 
@@ -1014,6 +1031,31 @@ article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .re
 .check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
 .check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
 .check-list label.done span { text-decoration:line-through; color:var(--muted); }
+.mid-related-box { margin:22px 0; padding:15px 18px; background:var(--tldr-bg); border-left:4px solid var(--accent); border-radius:10px; }
+.mid-related-title { font-size:.86rem; font-weight:800; color:var(--tldr-title); margin-bottom:8px; }
+.mid-related-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.mid-related-list a { color:var(--text); text-decoration:none; font-size:.9rem; font-weight:600; display:block; }
+.mid-related-list a:hover { color:var(--accent); text-decoration:underline; }
+.quiz-box { background:var(--card-alt); border:1px solid var(--tool-border); border-radius:12px; padding:18px; margin:22px 0; }
+.quiz-title { font-weight:800; font-size:.96rem; margin-bottom:10px; color:var(--text); }
+.quiz-items { display:grid; gap:8px; }
+.quiz-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; font-size:.9rem; text-align:left; color:var(--text); transition:.15s; }
+.quiz-item:hover { border-color:var(--accent); }
+.quiz-item.active { background:var(--tag-bg); border-color:var(--accent); color:var(--tag-text); font-weight:700; }
+.quiz-result { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--tag-bg); color:var(--tag-text); font-size:.88rem; font-weight:700; line-height:1.5; }
+.reaction-box { margin:20px 0 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; text-align:center; }
+.reaction-title { font-size:.9rem; font-weight:700; margin-bottom:10px; color:var(--text); }
+.reaction-btns { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+.react-btn { border:1px solid var(--input-border); background:var(--card); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.86rem; font-weight:600; cursor:pointer; transition:.15s; }
+.react-btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+.react-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.reaction-msg { margin-top:8px; font-size:.82rem; color:var(--muted); min-height:1.2em; }
+.floating-next { position:fixed; left:20px; bottom:24px; max-width:300px; background:var(--card); border:1.5px solid var(--accent); border-radius:12px; padding:12px 14px; box-shadow:0 10px 26px rgba(15,23,42,.22); z-index:985; opacity:0; transform:translateY(16px); pointer-events:none; transition:opacity .25s, transform .25s; }
+.floating-next.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+.floating-next-head { display:flex; align-items:center; justify-content:space-between; font-size:.76rem; font-weight:800; color:var(--accent); margin-bottom:4px; }
+.floating-close { background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; line-height:1; padding:0 2px; }
+.floating-next a { color:var(--text); text-decoration:none; font-size:.88rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.floating-next a:hover { color:var(--accent); }
 .share-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:20px 0 0; padding:14px 16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; }
 .share-btn { background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:.88rem; font-weight:700; cursor:pointer; transition:.15s; }
 .share-btn:hover { background:var(--accent-hover); }
@@ -1112,6 +1154,71 @@ POST_INTERACTIVE_JS = """
     applyFontScale();
   });
 
+  const quizBtns = Array.from(document.querySelectorAll('.quiz-item'));
+  const quizOut = document.getElementById('quizResult');
+  if (quizBtns.length && quizOut) {
+    const slug = document.getElementById('postMeta')?.dataset.slug || 'post';
+    const qKey = 'quiz_' + slug;
+    let selected = [];
+    try { selected = JSON.parse(localStorage.getItem(qKey) || '[]'); } catch {}
+    function updateQuizUI() {
+      let count = 0;
+      quizBtns.forEach((b, idx) => {
+        const on = selected.includes(idx);
+        b.classList.toggle('active', on);
+        b.querySelector('.q-mark').textContent = on ? '☑' : '☐';
+        if (on) count++;
+      });
+      if (count === 0) quizOut.textContent = '해당되는 항목을 눌러보시면 바로 맞춤 결과를 알려드립니다.';
+      else if (count === 1) quizOut.textContent = '💡 관심 대상입니다! 아래 핵심 비교표와 주의사항을 꼭 확인해 보세요.';
+      else quizOut.textContent = '🔥 적극 추천 대상입니다! 지금 바로 아래 체크리스트대로 실행하시면 큰 도움이 됩니다.';
+    }
+    quizBtns.forEach((b, idx) => {
+      b.addEventListener('click', () => {
+        if (selected.includes(idx)) selected = selected.filter(x => x !== idx);
+        else selected.push(idx);
+        try { localStorage.setItem(qKey, JSON.stringify(selected)); } catch {}
+        updateQuizUI();
+      });
+    });
+    updateQuizUI();
+  }
+
+  const reactBtns = Array.from(document.querySelectorAll('.react-btn'));
+  const reactMsg = document.getElementById('reactionMsg');
+  if (reactBtns.length && reactMsg) {
+    const slug = document.getElementById('postMeta')?.dataset.slug || 'post';
+    const rKey = 'react_' + slug;
+    function syncReact(val) {
+      reactBtns.forEach(b => b.classList.toggle('active', b.dataset.react === val));
+      if (val) reactMsg.textContent = '소중한 반응 감사합니다! 아래 관련 글도 함께 확인해 보세요.';
+    }
+    try { syncReact(localStorage.getItem(rKey) || ''); } catch {}
+    reactBtns.forEach(b => {
+      b.addEventListener('click', () => {
+        const val = b.dataset.react || '';
+        try { localStorage.setItem(rKey, val); } catch {}
+        syncReact(val);
+      });
+    });
+  }
+
+  const floatBox = document.getElementById('floatingNextBox');
+  const floatClose = document.getElementById('floatingCloseBtn');
+  if (floatBox) {
+    let dismissed = false;
+    floatClose?.addEventListener('click', () => {
+      dismissed = true;
+      floatBox.classList.remove('show');
+    });
+    window.addEventListener('scroll', () => {
+      if (dismissed) return;
+      const h = document.documentElement;
+      const ratio = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+      floatBox.classList.toggle('show', ratio >= 0.72);
+    });
+  }
+
   const shareBtn = document.getElementById('shareCopyBtn');
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
@@ -1136,6 +1243,30 @@ POST_INTERACTIVE_JS = """
   }
 })();
 """.strip()
+
+
+def inject_mid_article_related(
+    body_html: str,
+    recent_posts: list[dict[str, Any]],
+    current_slug: str,
+) -> str:
+    others = [p for p in recent_posts if p["slug"] != current_slug][:2]
+    if not others:
+        return body_html
+    links = "".join(
+        f'<li><a href="{html.escape(p["slug"])}.html">👉 {html.escape(p["title"])}</a></li>'
+        for p in others
+    )
+    mid_box = (
+        '<aside class="mid-related-box" aria-label="중간 추천 글">'
+        '<div class="mid-related-title">📌 같이 읽으면 돈·시간 아끼는 핵심 글</div>'
+        f'<ul class="mid-related-list">{links}</ul></aside>'
+    )
+    matches = list(re.finditer(r"<h2\b[^>]*>", body_html, flags=re.IGNORECASE))
+    if len(matches) >= 3:
+        pos = matches[2].start()
+        return body_html[:pos] + mid_box + body_html[pos:]
+    return body_html
 
 
 def build_related_posts_html(recent_posts: list[dict[str, Any]], current_slug: str) -> str:
@@ -1253,6 +1384,50 @@ def render_post_html(
         tldr_html = f'<div class="tldr-box"><div class="tldr-title">⚡ 바쁜 분들을 위한 3줄 핵심 요약</div><ul>{tldr_lis}</ul></div>'
 
     body_with_ids, toc_html = inject_toc_and_ids(post.body_html)
+    body_with_ids = inject_mid_article_related(body_with_ids, recent_posts or [], post.slug)
+
+    quiz_questions = post.self_check or [
+        "최근 이 주제와 관련된 비용·혜택을 꼼꼼히 따져본 적이 없다",
+        "공식 조건과 예외 사항을 한눈에 정리해 두고 싶다",
+        "손해 보지 않도록 지금 바로 실행 가능한 대안을 찾고 있다",
+    ]
+    quiz_items_html = "".join(
+        f'<button type="button" class="quiz-item"><span class="q-mark">☐</span><span>{html.escape(q)}</span></button>'
+        for q in quiz_questions[:3]
+        if q.strip()
+    )
+    quiz_html = (
+        '<section class="quiz-box" aria-label="10초 자가진단">'
+        '<div class="quiz-title">🎯 내 상황 10초 자가진단 (해당 항목을 눌러보세요)</div>'
+        f'<div class="quiz-items">{quiz_items_html}</div>'
+        '<div id="quizResult" class="quiz-result"></div></section>'
+    ) if quiz_items_html else ""
+
+    reaction_html = '''
+    <section class="reaction-box" aria-label="독자 반응">
+      <div class="reaction-title">이 글이 도움이 되셨나요?</div>
+      <div class="reaction-btns">
+        <button type="button" class="react-btn" data-react="helpful">👍 도움됐어요</button>
+        <button type="button" class="react-btn" data-react="wow">🤯 놀라워요</button>
+        <button type="button" class="react-btn" data-react="saved">💸 아꼈어요</button>
+      </div>
+      <div id="reactionMsg" class="reaction-msg"></div>
+    </section>
+    '''.strip()
+
+    others_for_float = [p for p in (recent_posts or []) if p["slug"] != post.slug]
+    floating_next_html = ""
+    if others_for_float:
+        nxt = others_for_float[0]
+        floating_next_html = f'''
+        <aside id="floatingNextBox" class="floating-next" aria-label="다음 추천 글">
+          <div class="floating-next-head">
+            <span>🔥 이어서 볼 추천 글</span>
+            <button id="floatingCloseBtn" class="floating-close" type="button" aria-label="닫기">×</button>
+          </div>
+          <a href="{html.escape(nxt['slug'])}.html">{html.escape(nxt['title'])} →</a>
+        </aside>
+        '''.strip()
 
     checklist_html = ""
     if post.checklist:
@@ -1324,7 +1499,9 @@ def render_post_html(
       {toc_html}
       {top_ad}
       <div class="content">{body_with_ids}</div>
+      {quiz_html}
       {checklist_html}
+      {reaction_html}
       <div class="share-bar">
         <span style="font-size:.88rem;color:var(--muted);">도움이 되셨다면 지인에게 공유해 보세요!</span>
         <button id="shareCopyBtn" class="share-btn" type="button">🔗 이 글 주소 복사하기</button>
@@ -1338,6 +1515,7 @@ def render_post_html(
     {prev_next_html}
     {related_html}
   </main>
+  {floating_next_html}
   <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
   <footer>© {dt.datetime.now().year} {html.escape(site_name)} · Automated Knowledge &amp; Deals Hub</footer>
   <script>{THEME_TOGGLE_JS}</script>
