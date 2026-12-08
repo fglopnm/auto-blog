@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v2.5 (체류시간 3대 부스터 + 기자급 제목 + 전문가 리포트 + 10개 단위 페이지네이션)
+Auto Revenue Bot v2.7 (카테고리별 다중 제휴 마켓 라우팅 + 쿠팡/텐핑/애드픽/링크프라이스 통합)
 ==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
@@ -94,13 +94,46 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/2.5; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/2.7; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
     "이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, "
     "이에 따른 일정액의 수수료를 제공받을 수 있습니다."
 )
+
+FTC_DISCLOSURE_GENERAL_KO = (
+    "이 포스팅은 제휴 마케팅 활동의 일환으로, "
+    "이에 따른 일정액의 수수료를 제공받을 수 있습니다."
+)
+
+# 카테고리별 제휴 플랫폼 기본 문구 (텐핑/애드픽/링크프라이스/마이리얼트립 등 환경변수 연동용)
+CATEGORY_PLATFORM_PRESETS: dict[str, dict[str, str]] = {
+    "취업·자격증·지원금": {
+        "badge": "맞춤 제휴 혜택",
+        "title": "💼 직장인·청년 지원금 & 국비·자격증 혜택 무료 확인하기",
+        "desc": "내 조건에 맞는 정부지원금·환급금·자격증 교육 혜택을 빠르게 조회해 보세요.",
+        "cta": "혜택 조건 바로 확인하기 →",
+    },
+    "경제·핫이슈": {
+        "badge": "맞춤 금융·절약 혜택",
+        "title": "📈 생활비 절약·금융·카드 실시간 이벤트 모아보기",
+        "desc": "지금 많이 신청하는 고효율 재테크·절세·생활비 할인 캠페인을 확인해 보세요.",
+        "cta": "이벤트 자세히 보기 →",
+    },
+    "IT·AI실무": {
+        "badge": "추천 앱·서비스",
+        "title": "🤖 업무 효율 높이는 인기 앱·AI 서비스 특별 혜택",
+        "desc": "실무자와 직장인이 많이 쓰는 필수 앱·디지털 서비스 프로모션을 확인해 보세요.",
+        "cta": "서비스 혜택 보기 →",
+    },
+    "뷰티·헬스": {
+        "badge": "추천 뷰티·건강 혜택",
+        "title": "✨ 인기 뷰티·영양제·건강관리 제휴 특가 모아보기",
+        "desc": "지금 인기 있는 헬스·스킨케어 브랜드 체험 및 할인 혜택을 확인해 보세요.",
+        "cta": "할인 혜택 확인하기 →",
+    },
+}
 
 # 유명 블로그 스타일 자동 카테고리 규칙
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
@@ -156,6 +189,38 @@ CATEGORY_VISUALS: dict[str, dict[str, str]] = {
         "c2": "#0f172a",
         "icon": "🔥",
     },
+}
+
+
+CATEGORY_AFFILIATE_COPY: dict[str, tuple[str, str]] = {
+    "다이소·생활꿀템": (
+        "🛍️ 자취·생활 가성비 꿀템 & 인기 생활용품 특가 모음",
+        "생활용품 대란템과 함께 많이 찾는 인기 가성비 제품을 한눈에 확인해 보세요.",
+    ),
+    "편의점·식품신상": (
+        "🍱 인기 간식·음료 & 로켓프레시 먹거리 특가",
+        "품절 대란 간식과 가성비 먹거리 오늘의 할인 가격을 바로 확인해 보세요.",
+    ),
+    "취업·자격증·지원금": (
+        "📚 자격증·업무 효율 높이는 베스트 도서 & 데스크템 특가",
+        "수험서·노트북 거치대·사무용품 등 직장인·수험생 필수 인기템을 모아봤습니다.",
+    ),
+    "뷰티·헬스": (
+        "✨ 인기 스킨케어·영양제 오늘의 최저가 특가",
+        "요즘 가장 잘 나가는 뷰티·건강관리 베스트셀러 할인 혜택을 확인해 보세요.",
+    ),
+    "IT·AI실무": (
+        "💻 업무 속도 올리는 가성비 IT 기기·주변기기 특가",
+        "노트북·키보드·보조배터리·가전 인기 랭킹과 오늘의 타임특가를 확인하세요.",
+    ),
+    "경제·핫이슈": (
+        "🔥 오늘의 쿠팡 실시간 베스트 & 골드박스 타임특가",
+        "지금 가장 많은 사람들이 찾는 인기 할인 상품과 실시간 특가를 한눈에 보세요.",
+    ),
+    "실시간·이슈": (
+        "⚡ 오늘 놓치면 아쉬운 쿠팡 실시간 인기 특가 모음",
+        "오늘의 베스트셀러와 반짝 타임세일 품목을 빠르게 확인해 보세요.",
+    ),
 }
 
 
@@ -793,21 +858,173 @@ def build_coupang_dynamic_banner(banner_html: str) -> str:
     """.strip()
 
 
-def build_affiliate_card(link: str, title: str, show_ftc: bool = True) -> str:
-    if not link:
-        return ""
-    safe_link = html.escape(link, quote=True)
-    safe_title = html.escape(title or "오늘의 쿠팡 타임특가·골드박스 보러가기")
-    ftc_html = (
-        f'<p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>' if show_ftc else ""
+def parse_category_affiliates_json(raw_json: str) -> dict[str, dict[str, str]]:
+    if not raw_json:
+        return {}
+    try:
+        parsed = json.loads(raw_json)
+    except Exception as exc:
+        print(f"[경고] CATEGORY_AFFILIATES_JSON 파싱 실패: {exc}", file=sys.stderr)
+        return {}
+    if not isinstance(parsed, dict):
+        return {}
+    result: dict[str, dict[str, str]] = {}
+    for k, v in parsed.items():
+        if isinstance(k, str) and isinstance(v, dict) and str(v.get("link", "")).strip():
+            result[k.strip()] = {str(sk): str(sv).strip() for sk, sv in v.items() if sv is not None}
+    return result
+
+
+def get_category_affiliate_copy(category: str, custom_title: str) -> tuple[str, str]:
+    default_title, default_desc = CATEGORY_AFFILIATE_COPY.get(
+        category, CATEGORY_AFFILIATE_COPY["실시간·이슈"]
     )
+    if custom_title and custom_title != "오늘의 쿠팡 타임특가·골드박스 보러가기":
+        return custom_title, default_desc
+    return default_title, default_desc
+
+
+def resolve_affiliate_for_category(
+    category: str,
+    default_link: str,
+    default_title: str,
+    category_affiliates: dict[str, dict[str, str]] | None = None,
+    tenping_link: str = "",
+    adpick_link: str = "",
+    linkprice_link: str = "",
+) -> dict[str, str]:
+    """카테고리별로 쿠팡/텐핑/애드픽/링크프라이스 등 최적의 제휴 링크와 문구를 선택합니다."""
+    default_copy_title, default_copy_desc = get_category_affiliate_copy(category, default_title)
+
+    # 1순위: CATEGORY_AFFILIATES_JSON에 해당 카테고리가 직접 지정된 경우
+    if category_affiliates and category in category_affiliates:
+        cfg = category_affiliates[category]
+        platform = cfg.get("platform", "제휴 파트너").strip() or "제휴 파트너"
+        preset = CATEGORY_PLATFORM_PRESETS.get(category, {})
+        is_coupang = "쿠팡" in platform or "coupang.com" in cfg.get("link", "")
+        return {
+            "platform": platform,
+            "link": cfg["link"],
+            "title": cfg.get("title") or preset.get("title") or default_copy_title,
+            "desc": cfg.get("desc") or preset.get("desc") or default_copy_desc,
+            "cta": cfg.get("cta") or preset.get("cta") or ("최저가 및 상세 후기 확인하기 →" if is_coupang else "혜택 자세히 확인하기 →"),
+            "badge": cfg.get("badge") or (f"{platform} 추천" if not is_coupang else "맞춤 추천 특가"),
+            "disclosure": FTC_DISCLOSURE_KO if is_coupang else FTC_DISCLOSURE_GENERAL_KO,
+        }
+
+    # 2순위: 환경변수 TENPING_LINK / ADPICK_LINK 카테고리 자동 매칭
+    if tenping_link and category in ("취업·자격증·지원금", "경제·핫이슈"):
+        preset = CATEGORY_PLATFORM_PRESETS.get(category, {})
+        return {
+            "platform": "텐핑",
+            "link": tenping_link,
+            "title": preset.get("title") or default_copy_title,
+            "desc": preset.get("desc") or default_copy_desc,
+            "cta": preset.get("cta") or "혜택 조건 바로 확인하기 →",
+            "badge": preset.get("badge") or "맞춤 제휴 혜택",
+            "disclosure": FTC_DISCLOSURE_GENERAL_KO,
+        }
+
+    if adpick_link and category in ("IT·AI실무", "뷰티·헬스"):
+        preset = CATEGORY_PLATFORM_PRESETS.get(category, {})
+        return {
+            "platform": "애드픽",
+            "link": adpick_link,
+            "title": preset.get("title") or default_copy_title,
+            "desc": preset.get("desc") or default_copy_desc,
+            "cta": preset.get("cta") or "프로모션 확인하기 →",
+            "badge": preset.get("badge") or "파트너 추천 혜택",
+            "disclosure": FTC_DISCLOSURE_GENERAL_KO,
+        }
+
+    # 3순위: 기본 AFFILIATE_LINK (쿠팡 등) → 없으면 LINKPRICE_LINK 폴백
+    chosen_link = default_link or linkprice_link
+    if not chosen_link:
+        return {
+            "platform": "",
+            "link": "",
+            "title": "",
+            "desc": "",
+            "cta": "",
+            "badge": "",
+            "disclosure": FTC_DISCLOSURE_KO,
+        }
+
+    is_coupang = bool(default_link) and ("coupang.com" in chosen_link or not linkprice_link)
+    platform_name = "쿠팡" if is_coupang else "링크프라이스"
+    return {
+        "platform": platform_name,
+        "link": chosen_link,
+        "title": default_copy_title,
+        "desc": default_copy_desc,
+        "cta": "최저가 및 상세 후기 확인하기 →" if is_coupang else "제휴몰 특가 보러가기 →",
+        "badge": "맞춤 추천 특가" if is_coupang else "제휴몰 추천 특가",
+        "disclosure": FTC_DISCLOSURE_KO if is_coupang else FTC_DISCLOSURE_GENERAL_KO,
+    }
+
+
+def build_top_affiliate_strip(
+    link: str,
+    category: str,
+    custom_title: str = "",
+    resolved_aff: dict[str, str] | None = None,
+) -> str:
+    aff = resolved_aff or {
+        "link": link,
+        "title": get_category_affiliate_copy(category, custom_title)[0],
+        "disclosure": FTC_DISCLOSURE_KO,
+        "platform": "쿠팡",
+    }
+    target_link = aff.get("link", "")
+    if not target_link:
+        return ""
+    safe_link = html.escape(target_link, quote=True)
+    headline = aff.get("title") or get_category_affiliate_copy(category, custom_title)[0]
+    disclosure = aff.get("disclosure") or FTC_DISCLOSURE_KO
+    btn_label = "특가 보기 →" if "쿠팡" in aff.get("platform", "쿠팡") else "혜택 보기 →"
+    return f"""
+    <aside class="top-aff-strip" aria-label="추천 혜택 바로가기">
+      <div class="top-aff-row">
+        <span class="top-aff-text">{html.escape(headline)}</span>
+        <a class="top-aff-btn" href="{safe_link}" target="_blank" rel="noopener noreferrer nofollow sponsored">{btn_label}</a>
+      </div>
+      <div class="top-aff-ftc">※ {html.escape(disclosure)}</div>
+    </aside>
+    """.strip()
+
+
+def build_affiliate_card(
+    link: str,
+    title: str,
+    show_ftc: bool = True,
+    category: str = "실시간·이슈",
+    resolved_aff: dict[str, str] | None = None,
+) -> str:
+    aff = resolved_aff or {
+        "link": link,
+        "title": get_category_affiliate_copy(category, title)[0],
+        "desc": get_category_affiliate_copy(category, title)[1],
+        "cta": "최저가 및 상세 후기 확인하기 →",
+        "badge": "맞춤 추천 특가",
+        "disclosure": FTC_DISCLOSURE_KO,
+    }
+    target_link = aff.get("link", "")
+    if not target_link:
+        return ""
+    safe_link = html.escape(target_link, quote=True)
+    resolved_title = aff.get("title") or get_category_affiliate_copy(category, title)[0]
+    resolved_desc = aff.get("desc") or get_category_affiliate_copy(category, title)[1]
+    cta_text = aff.get("cta") or "최저가 및 상세 후기 확인하기 →"
+    badge_text = aff.get("badge") or "맞춤 추천 특가"
+    disclosure = aff.get("disclosure") or FTC_DISCLOSURE_KO
+    ftc_html = f'<p class="ftc-note">{html.escape(disclosure)}</p>' if show_ftc else ""
     return f"""
     <aside class="affiliate-card">
-      <div class="affiliate-badge">추천 링크</div>
-      <h3>{safe_title}</h3>
-      <p>오늘의 인기 특가와 실시간 베스트 상품을 한눈에 확인해 보세요.</p>
+      <div class="affiliate-badge">{html.escape(badge_text)}</div>
+      <h3>{html.escape(resolved_title)}</h3>
+      <p>{html.escape(resolved_desc)}</p>
       <a class="cta-btn" href="{safe_link}" target="_blank" rel="noopener noreferrer nofollow sponsored">
-        최저가 및 상세 후기 확인하기 →
+        {html.escape(cta_text)}
       </a>
       {ftc_html}
     </aside>
@@ -1089,6 +1306,12 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
 .dynamic-banner-inner { display:block; width:100%; text-align:center; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
 .dynamic-banner-inner iframe { max-width:100% !important; margin:0 auto; display:block; }
+.top-aff-strip { margin:14px 0 18px; padding:12px 15px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:11px; }
+.top-aff-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.top-aff-text { font-size:.9rem; font-weight:700; color:var(--text); }
+.top-aff-btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-size:.82rem; font-weight:700; padding:6px 13px; border-radius:8px; white-space:nowrap; }
+.top-aff-btn:hover { background:var(--accent-hover); }
+.top-aff-ftc { margin-top:6px; font-size:.72rem; color:var(--muted); }
 .affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
@@ -1333,6 +1556,7 @@ def render_post_html(
     affiliate_title: str,
     coupang_banner_html: str,
     recent_posts: list[dict[str, Any]] | None = None,
+    resolved_aff: dict[str, str] | None = None,
 ) -> str:
     adsense_head = (
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
@@ -1450,10 +1674,18 @@ def render_post_html(
 
     top_ad = build_adsense_block(adsense_client, adsense_slot)
     dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    eff_aff = resolved_aff or resolve_affiliate_for_category(
+        category, affiliate_link, affiliate_title
+    )
+    top_aff_strip = build_top_affiliate_strip(
+        affiliate_link, category, affiliate_title, resolved_aff=eff_aff
+    )
     aff_card = build_affiliate_card(
         affiliate_link,
         affiliate_title,
-        show_ftc=not bool(dynamic_banner),
+        show_ftc=not bool(dynamic_banner) or ("쿠팡" not in eff_aff.get("platform", "쿠팡")),
+        category=category,
+        resolved_aff=eff_aff,
     )
     prev_next_html = build_prev_next_html(recent_posts or [], post.slug)
     related_html = build_related_posts_html(recent_posts or [], post.slug)
@@ -1502,6 +1734,7 @@ def render_post_html(
       <div class="tags">{tags_html}</div>
       {hero_html}
       {tldr_html}
+      {top_aff_strip}
       {toc_html}
       {top_ad}
       <div class="content">{body_with_ids}</div>
@@ -2085,6 +2318,10 @@ jobs:
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
           AFFILIATE_TITLE: ${{ secrets.AFFILIATE_TITLE }}
           COUPANG_BANNER_HTML: ${{ secrets.COUPANG_BANNER_HTML }}
+          CATEGORY_AFFILIATES_JSON: ${{ secrets.CATEGORY_AFFILIATES_JSON }}
+          TENPING_LINK: ${{ secrets.TENPING_LINK }}
+          ADPICK_LINK: ${{ secrets.ADPICK_LINK }}
+          LINKPRICE_LINK: ${{ secrets.LINKPRICE_LINK }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
@@ -2171,6 +2408,18 @@ def main() -> int:
         "AFFILIATE_TITLE", "오늘의 쿠팡 타임특가·골드박스 보러가기"
     ).strip()
     coupang_banner_html = os.getenv("COUPANG_BANNER_HTML", "").strip()
+    category_affiliates = parse_category_affiliates_json(
+        os.getenv("CATEGORY_AFFILIATES_JSON", "").strip()
+    )
+    tenping_link = os.getenv(
+        "TENPING_LINK",
+        "https://tenping.kr/example-demo" if args.demo else "",
+    ).strip()
+    adpick_link = os.getenv(
+        "ADPICK_LINK",
+        "https://adpick.co.kr/example-demo" if args.demo else "",
+    ).strip()
+    linkprice_link = os.getenv("LINKPRICE_LINK", "").strip()
     tg_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
     tg_chat = os.getenv("TELEGRAM_CHAT_ID", "").strip()
     wp_url = os.getenv("WP_URL", "").strip()
@@ -2221,6 +2470,16 @@ def main() -> int:
         post.image_alt = img_alt
         post.image_credit = img_credit
 
+        post_category = classify_category(post.title, post.meta_description, post.tags)
+        resolved_aff = resolve_affiliate_for_category(
+            category=post_category,
+            default_link=affiliate_link,
+            default_title=affiliate_title,
+            category_affiliates=category_affiliates,
+            tenping_link=tenping_link,
+            adpick_link=adpick_link,
+            linkprice_link=linkprice_link,
+        )
         read_minutes = estimate_reading_minutes(post.body_html)
         recent_before = db.list_recent_posts(limit=10)
         html_doc = render_post_html(
@@ -2233,6 +2492,7 @@ def main() -> int:
             affiliate_title=affiliate_title,
             coupang_banner_html=coupang_banner_html,
             recent_posts=recent_before,
+            resolved_aff=resolved_aff,
         )
         out_file = posts_dir / f"{post.slug}.html"
         out_file.write_text(html_doc, encoding="utf-8")
@@ -2241,8 +2501,9 @@ def main() -> int:
         print(f"[생성] {out_file} ({post.title})")
 
         post_url = f"{site_url.rstrip('/')}/posts/{post.slug}.html"
+        eff_aff_link = resolved_aff.get("link", "") or affiliate_link
         try:
-            publish_to_telegram(post, post_url, tg_token, tg_chat, affiliate_link)
+            publish_to_telegram(post, post_url, tg_token, tg_chat, eff_aff_link)
         except Exception as exc:
             print(f"[경고] 텔레그램 발행 실패: {exc}", file=sys.stderr)
 
@@ -2252,8 +2513,8 @@ def main() -> int:
                 wp_url,
                 wp_user,
                 wp_pass,
-                affiliate_link,
-                affiliate_title,
+                eff_aff_link,
+                resolved_aff.get("title", "") or affiliate_title,
                 coupang_banner_html,
             )
         except Exception as exc:
