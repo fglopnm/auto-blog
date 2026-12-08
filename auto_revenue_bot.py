@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v2.8 (애드센스·제휴 승인용 필수 페이지 about/privacy/contact + robots.txt 자동 생성)
+Auto Revenue Bot v3.0 (전 카테고리 쿠팡+텐핑+애드픽 멀티 파트너 노출 + 모바일 반응형 배너)
 ==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
@@ -94,7 +94,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/2.8; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/3.0; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -844,17 +844,50 @@ def build_adsense_block(client_id: str, slot_id: str) -> str:
 def build_coupang_dynamic_banner(banner_html: str) -> str:
     if not banner_html:
         return ""
-    responsive_html = re.sub(
-        r'"width"\s*:\s*"?\d+"?',
-        '"width":String(Math.min(680,Math.max(280,(window.innerWidth||360)-68)))',
-        banner_html,
-    )
     return f"""
-    <section class="dynamic-banner-box">
+    <section class="dynamic-banner-box" id="coupangDynamicBox">
       <div class="affiliate-badge">실시간 추천 상품</div>
-      <div class="dynamic-banner-inner">{responsive_html}</div>
+      <div class="dynamic-banner-stage" id="coupangBannerStage">
+        <div class="dynamic-banner-inner" id="coupangBannerInner">{banner_html}</div>
+      </div>
       <p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>
     </section>
+    <script>
+    (function(){{
+      var box = document.getElementById('coupangDynamicBox');
+      var stage = document.getElementById('coupangBannerStage');
+      var inner = document.getElementById('coupangBannerInner');
+      if (!box || !stage || !inner) return;
+      function fitBanner(){{
+        var ifr = inner.querySelector('iframe');
+        if (!ifr) return false;
+        var sw = stage.clientWidth || 320;
+        var iw = parseInt(ifr.getAttribute('width') || ifr.style.width || '680', 10) || 680;
+        var ih = parseInt(ifr.getAttribute('height') || ifr.style.height || '140', 10) || 140;
+        if (sw < iw) {{
+          var scale = sw / iw;
+          inner.style.width = iw + 'px';
+          inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          inner.style.transformOrigin = 'top left';
+          stage.style.height = Math.ceil(ih * scale) + 'px';
+        }} else {{
+          inner.style.width = 'auto';
+          inner.style.transform = 'none';
+          stage.style.height = 'auto';
+        }}
+        return true;
+      }}
+      var tries = 0;
+      var timer = setInterval(function(){{
+        tries++;
+        if (fitBanner() || tries > 20) {{
+          clearInterval(timer);
+          if (!inner.querySelector('iframe')) {{ box.style.display = 'none'; }}
+        }}
+      }}, 250);
+      window.addEventListener('resize', fitBanner);
+    }})();
+    </script>
     """.strip()
 
 
@@ -1027,6 +1060,79 @@ def build_affiliate_card(
         {html.escape(cta_text)}
       </a>
       {ftc_html}
+    </aside>
+    """.strip()
+
+
+def build_extra_partners_box(
+    primary_platform: str,
+    category: str,
+    default_link: str,
+    default_title: str,
+    category_affiliates: dict[str, dict[str, str]] | None = None,
+    tenping_link: str = "",
+    adpick_link: str = "",
+) -> str:
+    """현재 글의 메인 제휴 카드 외에 등록된 타 제휴 파트너(쿠팡·텐핑·애드픽)도 모든 카테고리에 함께 노출합니다."""
+    candidates: list[dict[str, str]] = []
+    seen_links: set[str] = set()
+
+    def _add_candidate(platform: str, link: str, title: str, cta: str) -> None:
+        if not link or link in seen_links:
+            return
+        if platform == primary_platform:
+            return
+        seen_links.add(link)
+        candidates.append({"platform": platform, "link": link, "title": title, "cta": cta})
+
+    if category_affiliates:
+        for cat_key, cfg in category_affiliates.items():
+            plat = cfg.get("platform", "제휴 파트너").strip() or "제휴 파트너"
+            preset = CATEGORY_PLATFORM_PRESETS.get(cat_key, {})
+            _add_candidate(
+                plat,
+                cfg.get("link", ""),
+                cfg.get("title") or preset.get("title") or f"{plat} 추천 혜택",
+                cfg.get("cta") or preset.get("cta") or "혜택 보기 →",
+            )
+
+    if tenping_link:
+        _add_candidate(
+            "텐핑",
+            tenping_link,
+            "💼 놓치면 아쉬운 추천 제휴 혜택 바로 보기",
+            "혜택 확인하기 →",
+        )
+    if adpick_link:
+        _add_candidate(
+            "애드픽",
+            adpick_link,
+            "✨ 인기 앱·쇼핑 제휴 특가 모아보기",
+            "특가 보러가기 →",
+        )
+    if default_link:
+        coupang_title, _ = get_category_affiliate_copy(category, default_title)
+        _add_candidate("쿠팡", default_link, coupang_title, "최저가 확인 →")
+
+    if not candidates:
+        return ""
+
+    cards_html = []
+    for c in candidates[:3]:
+        cards_html.append(
+            f'<a class="partner-mini-card" href="{html.escape(c["link"], quote=True)}" '
+            f'target="_blank" rel="noopener noreferrer nofollow sponsored">'
+            f'<span class="partner-mini-badge">{html.escape(c["platform"])}</span>'
+            f'<span class="partner-mini-title">{html.escape(c["title"])}</span>'
+            f'<span class="partner-mini-cta">{html.escape(c["cta"])}</span>'
+            f"</a>"
+        )
+
+    return f"""
+    <aside class="extra-partners-box" aria-label="함께 확인하는 파트너 혜택">
+      <div class="extra-partners-head">📌 함께 챙기면 좋은 파트너 혜택</div>
+      <div class="extra-partners-grid">{"".join(cards_html)}</div>
+      <p class="ftc-note">{html.escape(FTC_DISCLOSURE_KO)}</p>
     </aside>
     """.strip()
 
@@ -1304,8 +1410,9 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
 .ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
-.dynamic-banner-inner { display:block; width:100%; text-align:center; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
-.dynamic-banner-inner iframe { max-width:100% !important; margin:0 auto; display:block; }
+.dynamic-banner-stage { position:relative; width:100%; overflow:hidden; margin:10px 0; background:#ffffff; border-radius:8px; text-align:center; }
+.dynamic-banner-inner { display:inline-block; transform-origin:top left; }
+.dynamic-banner-inner iframe { display:block; border:0; }
 .top-aff-strip { margin:14px 0 18px; padding:12px 15px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:11px; }
 .top-aff-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .top-aff-text { font-size:.9rem; font-weight:700; color:var(--text); }
@@ -1313,6 +1420,14 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .top-aff-btn:hover { background:var(--accent-hover); }
 .top-aff-ftc { margin-top:6px; font-size:.72rem; color:var(--muted); }
 .affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
+.extra-partners-box { margin:18px 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:14px; }
+.extra-partners-head { font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px; }
+.extra-partners-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
+.partner-mini-card { display:flex; flex-direction:column; gap:6px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:border-color .15s; }
+.partner-mini-card:hover { border-color:var(--accent); }
+.partner-mini-badge { align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--cat-bg); color:var(--cat-text); }
+.partner-mini-title { font-size:.88rem; font-weight:600; line-height:1.4; color:var(--text); }
+.partner-mini-cta { font-size:.8rem; font-weight:700; color:var(--accent); margin-top:auto; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:var(--accent-hover); }
@@ -1557,6 +1672,7 @@ def render_post_html(
     coupang_banner_html: str,
     recent_posts: list[dict[str, Any]] | None = None,
     resolved_aff: dict[str, str] | None = None,
+    extra_partners_html: str = "",
 ) -> str:
     adsense_head = (
         f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
@@ -1747,6 +1863,7 @@ def render_post_html(
       </div>
       {dynamic_banner}
       {aff_card}
+      {extra_partners_html}
       <div class="source-box">
         참고 원문: <a href="{html.escape(post.source_link, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(post.source_title)}</a>
       </div>
@@ -2640,6 +2757,15 @@ def main() -> int:
         )
         read_minutes = estimate_reading_minutes(post.body_html)
         recent_before = db.list_recent_posts(limit=10)
+        extra_partners_html = build_extra_partners_box(
+            primary_platform=resolved_aff.get("platform", ""),
+            category=post_category,
+            default_link=affiliate_link,
+            default_title=affiliate_title,
+            category_affiliates=category_affiliates,
+            tenping_link=tenping_link,
+            adpick_link=adpick_link,
+        )
         html_doc = render_post_html(
             post=post,
             site_name=site_name,
@@ -2651,6 +2777,7 @@ def main() -> int:
             coupang_banner_html=coupang_banner_html,
             recent_posts=recent_before,
             resolved_aff=resolved_aff,
+            extra_partners_html=extra_partners_html,
         )
         out_file = posts_dir / f"{post.slug}.html"
         out_file.write_text(html_doc, encoding="utf-8")
