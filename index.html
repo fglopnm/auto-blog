@@ -202,6 +202,17 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .partner-mini-badge { align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--cat-bg); color:var(--cat-text); }
 .partner-mini-title { font-size:.88rem; font-weight:600; line-height:1.4; color:var(--text); }
 .partner-mini-cta { font-size:.8rem; font-weight:700; color:var(--accent); margin-top:auto; }
+.partner-banner-link { display:block; text-decoration:none; }
+.partner-banner-img { width:100%; height:auto; max-height:260px; object-fit:contain; border-radius:10px; margin-bottom:12px; display:block; background:#fff; }
+.partner-banner-img.compact { width:100%; height:130px; object-fit:contain; border-radius:8px; margin-bottom:6px; background:#fff; }
+.partner-visual-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-radius:10px; color:#fff; margin-bottom:12px; text-align:left; }
+.partner-visual-banner.compact { padding:11px 13px; border-radius:8px; margin-bottom:6px; }
+.pv-left { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.pv-tag { font-size:.68rem; font-weight:800; letter-spacing:.05em; opacity:.88; text-transform:uppercase; }
+.pv-sub { font-size:.94rem; font-weight:700; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.partner-visual-banner.compact .pv-sub { font-size:.82rem; }
+.pv-icon { font-size:1.75rem; flex-shrink:0; }
+.partner-visual-banner.compact .pv-icon { font-size:1.35rem; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:var(--accent-hover); }
@@ -225,21 +236,21 @@ footer a { color:var(--muted); }</style>
         </div>
       </div>
       <nav class="cat-nav" aria-label="카테고리 메뉴">
-        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(49)</span></button><button type="button" class="cat-tab" data-cat="뷰티·헬스">뷰티·헬스<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="편의점·식품신상">편의점·식품신상<span class="cat-count">(1)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(20)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="경제·핫이슈">경제·핫이슈<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(7)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
+        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(53)</span></button><button type="button" class="cat-tab" data-cat="뷰티·헬스">뷰티·헬스<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="편의점·식품신상">편의점·식품신상<span class="cat-count">(1)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(21)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="경제·핫이슈">경제·핫이슈<span class="cat-count">(6)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
       </nav>
     </div>
   </header>
   <main class="wrap">
     <section class="featured-box" aria-label="오늘의 추천 가이드">
       <div class="featured-title">🔥 지금 가장 많이 찾는 최신 가이드</div>
-      <div class="featured-grid"><a class="featured-item" href="posts/20261208-225104-post-97432.html"><small>취업·자격증·지원금</small><span>일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대</span></a><a class="featured-item" href="posts/20261208-225055-post-48165.html"><small>실시간·이슈</small><span>내 차 찌그러지면 수백만 원 손해? 강원도 폭설 ‘습설’이 무서운 진짜 이유</span></a><a class="featured-item" href="posts/20261208-225044-post-83291.html"><small>경제·핫이슈</small><span>유엔서 날아온 옐로카드? 조희대 탄핵 폭풍에 대한민국 경제가 흔들린다</span></a></div>
+      <div class="featured-grid"><a class="featured-item" href="posts/20261208-230948-post-45029.html"><small>실시간·이슈</small><span>경력 속이면 일반인은 &#x27;징계해고&#x27;인데… 공직 인사검증 5대 폭탄의 전말</span></a><a class="featured-item" href="posts/20261208-230909-post-49713.html"><small>실시간·이슈</small><span>병원 장례식장 대신 내 집에서? 연간 수백만 원 아끼는 ‘생애말기 케어’ 충격 실태</span></a><a class="featured-item" href="posts/20261208-230900-2026.html"><small>취업·자격증·지원금</small><span>안 내도 될 세금 수십만 원 날린다? 2026 연말정산 숨은 환급금 폭탄</span></a></div>
     </section>
     <section class="search-panel" aria-label="게시글 검색">
       <div class="search-row">
         <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
         <button id="clearBtn" class="clear-btn" type="button">초기화</button>
       </div>
-      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="연말정산">#연말정산</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="세액공제">#세액공제</button><button type="button" class="chip" data-tag="사법부독립">#사법부독립</button><button type="button" class="chip" data-tag="생활꿀팁">#생활꿀팁</button><button type="button" class="chip" data-tag="실전정리">#실전정리</button><button type="button" class="chip" data-tag="업무자동화">#업무자동화</button><button type="button" class="chip" data-tag="정치리스크">#정치리스크</button><button type="button" class="chip" data-tag="연금저축">#연금저축</button><button type="button" class="chip" data-tag="조희대">#조희대</button></div>
+      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="연말정산">#연말정산</button><button type="button" class="chip" data-tag="세액공제">#세액공제</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="사법부독립">#사법부독립</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="더불어민주당">#더불어민주당</button><button type="button" class="chip" data-tag="정치리스크">#정치리스크</button><button type="button" class="chip" data-tag="생활꿀팁">#생활꿀팁</button><button type="button" class="chip" data-tag="실전정리">#실전정리</button><button type="button" class="chip" data-tag="업무자동화">#업무자동화</button><button type="button" class="chip" data-tag="소득공제">#소득공제</button></div>
       <div id="searchStatus" class="search-status"></div>
     </section>
     <details id="calc-panel" class="tools-box">
@@ -274,7 +285,7 @@ footer a { color:var(--muted); }</style>
 	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
 </script></div>
       </div>
-      <p class="ftc-note">이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스·텐핑·애드픽 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
     </section>
     <script>
     (function(){
@@ -318,10 +329,74 @@ footer a { color:var(--muted); }</style>
         <strong>지금 뜨는 실시간 속보 · 핫이슈</strong>
         <span class="curation-sub">원문 출처 바로가기</span>
       </div>
-      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE84bTJublcwaGNDQ2VKSC1rNTduQWlXUlFuTFYtRmRfSU45c1hBTWxOU1JCVlNicWE0WWwxaDVhT0pReHMzTlNIS1hBOFMyMk9MNUtPYzl5MnptYUhCNWplSnZrMmRRdw?oc=5" target="_blank" rel="noopener noreferrer">다이소發, 초가성비 &#x27;다이클로&#x27; - 데일리메이커</a></li><li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1qZTg4YW9EWXktLW1HQmpyVUJpdHM2cFNDaFdSS2pQSXZrZHhWTEhnVFB0bUJWYnA2VTBaUVhzODB4em02Z0tyY0U4YlBHT1Y4X0FrbEE1RHJTZ0lqdDhvUFVBYlJzTlRJeUJyb0xR?oc=5" target="_blank" rel="noopener noreferrer">한결 쉬워지는 연말정산, 신청 방법은? - 전체 | 카드/한컷 | 멀티미디어 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBDX1NFZ2V4am1IQ0hNRmdwSFdpZFFJellvbmo3QVFma0thdTNkVVhSNW5DTE1XaGZoMVpCWDlkcXJLdzhINHB4Rm1heVg?oc=5" target="_blank" rel="noopener noreferrer">사회초년생 월급관리 금융강사 출강후기 | 청년청약·저축 - 브런치</a></li><li><a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE9Oc0VaY1dqQXh1RDNWaGdqQmZEb2tlZzQweFFJQTJESWpVMXlQWDI1OTd0eUhzbFEyRGhmOVJENno2UGJ6MHJfY0pwTkVqLXZFdjhVNlRPWkJsSmVObnJaalpyYXBDR0dRSE5n?oc=5" target="_blank" rel="noopener noreferrer">세이브택스 환급, 소상공인·프리랜서 세금 환급 지원 - 내외경제TV</a></li><li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxOUkNYa2dzUVc2R2tKbmF3VWhicG9DTzI3WnpqUWJ3c21TWVRsZTJtMzlYMWV5cGFnbmhNMFZ2cGtQS0FyLWVsNjREZzVOcHhLSF9WVUo5QTRNQ2tmVWN6a3phV1poMkxVdVg1YnF4Vzg1YjMwSkd6eGNsZWJvb21wSUF3?oc=5" target="_blank" rel="noopener noreferrer">유엔 특별보고관, 민주당 ‘조희대 탄핵’에 공식 우려 성명…“사법부 위축될 것” - 한겨레</a></li></ul>
+      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1qZTg4YW9EWXktLW1HQmpyVUJpdHM2cFNDaFdSS2pQSXZrZHhWTEhnVFB0bUJWYnA2VTBaUVhzODB4em02Z0tyY0U4YlBHT1Y4X0FrbEE1RHJTZ0lqdDhvUFVBYlJzTlRJeUJyb0xR?oc=5" target="_blank" rel="noopener noreferrer">한결 쉬워지는 연말정산, 신청 방법은? - 전체 | 카드/한컷 | 멀티미디어 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBDX1NFZ2V4am1IQ0hNRmdwSFdpZFFJellvbmo3QVFma0thdTNkVVhSNW5DTE1XaGZoMVpCWDlkcXJLdzhINHB4Rm1heVg?oc=5" target="_blank" rel="noopener noreferrer">사회초년생 월급관리 금융강사 출강후기 | 청년청약·저축 - 브런치</a></li><li><a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE9Oc0VaY1dqQXh1RDNWaGdqQmZEb2tlZzQweFFJQTJESWpVMXlQWDI1OTd0eUhzbFEyRGhmOVJENno2UGJ6MHJfY0pwTkVqLXZFdjhVNlRPWkJsSmVObnJaalpyYXBDR0dRSE5n?oc=5" target="_blank" rel="noopener noreferrer">세이브택스 환급, 소상공인·프리랜서 세금 환급 지원 - 내외경제TV</a></li><li><a href="https://news.google.com/rss/articles/CBMid0FVX3lxTE1TbGZ0UnRMYnlQX21MTDlWNnRYcmw5NHhzUHM3ckpqQjRUemM2VWpDR183Q1pkMm9mUFlrTXdTQjJFdkpadzBIZDBwal9iSGs2ZWNOdTdfS3d3aTZRRWtRMFpNbEF6b09Zek1HVlJweEVLWFF6SjJv0gFmQVVfeXFMUDhnb2h0X0tJVi0wa0NiODB6a2xYcFVsd2o0SkY1ak1YZXliUXFrUENkaWdVLWdSWnRtQVVmRWFGd3pWYUc5eFZISkN1TU1OQjM2dG11QTR6UUpMNFotLTUyQmZXV2p3?oc=5" target="_blank" rel="noopener noreferrer">與, ‘조희대 탄핵안’ 이번주 처리 강행 - 동아일보</a></li><li><a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE5zRjZYV0pmY3Mxa2V1a2phcFZrY1YybjlzOE15cklKSVlITDFiRnl3MEFnamdTX3JEUzNOZ0xiUDZfangyaTdTcWhENXB5NDBmZ2NsTTNzQ05iUTTSAWBBVV95cUxNYm4zcWZsUmNmMWVHREpqazVTdHNYM204RHhjbmZuUXY0UVd5UFB6SUl0YVRBM0IwZXFUQVh6MjViekJqc0lnMkFGZUdPME9jNEhSSmZVellBZnFuaXI4WlE?oc=5" target="_blank" rel="noopener noreferrer">연말정산 간편하게 하려면…회사가 내년 1월 14일까지 등록해야 - 연합뉴스</a></li></ul>
     </section>
     <div id="postList">
-      <section class="post-card" data-slug="20261208-225104-post-97432" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대 기업 채용 비리와 고위공직자 경력 검증 논란 집중 분석! 일반 직장인과 정치인의 학력·경력 기준 차이와 법적 쟁점을 낱낱이 파헤칩니다. 경력사기 이력서검증 고위공직자검증 채용비리 노동법해고" data-tags="경력사기|이력서검증|고위공직자검증|채용비리|노동법해고">
+      <section class="post-card" data-slug="20261208-230948-post-45029" data-category="실시간·이슈" data-search="실시간·이슈 경력 속이면 일반인은 &#x27;징계해고&#x27;인데… 공직 인사검증 5대 폭탄의 전말 허위 학력·경력 기재부터 농지법 위반 논란까지! 일반 기업 인사 기준과 공직검증 기준의 현주소를 비교 분석하고, 법적 리스크를 피하기 위한 필수 대책을 공개합니다. 인사검증 경력위조 농지법 공직자검증 인사노무" data-tags="인사검증|경력위조|농지법|공직자검증|인사노무">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-230948-post-45029.html">
+                  <img class="card-thumb" src="https://live.staticflickr.com/1/1014495_49d0d5d78a.jpg" alt="경력 속이면 일반인은 &#x27;징계해고&#x27;인데… 공직 인사검증 5대 폭탄의 전말" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-230948-post-45029.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">실시간·이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-230948-post-45029.html" style="text-decoration:none;color:inherit;">경력 속이면 일반인은 &#x27;징계해고&#x27;인데… 공직 인사검증 5대 폭탄의 전말</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 7분 읽기</div>
+                  <p style="margin:0;">허위 학력·경력 기재부터 농지법 위반 논란까지! 일반 기업 인사 기준과 공직검증 기준의 현주소를 비교 분석하고, 법적 리스크를 피하기 위한 필수 대책을 공개합니다.</p>
+                  <div class="tags"><span class="tag">#인사검증</span><span class="tag">#경력위조</span><span class="tag">#농지법</span><span class="tag">#공직자검증</span><span class="tag">#인사노무</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-230909-post-49713" data-category="실시간·이슈" data-search="실시간·이슈 병원 장례식장 대신 내 집에서? 연간 수백만 원 아끼는 ‘생애말기 케어’ 충격 실태 병원 아닌 내 집에서 존엄한 임종을 맞이하는 성남시 생애말기 케어 시범사업 분석. 비용 절감 효과와 신청 자격, 숨은 함정까지 완벽 정리. 생애말기케어 재택의료 성남시정책 존엄사 의료비절감" data-tags="생애말기케어|재택의료|성남시정책|존엄사|의료비절감">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-230909-post-49713.html">
+                  <img class="card-thumb" src="https://live.staticflickr.com/8568/29609199652_8530dee5cb_b.jpg" alt="병원 장례식장 대신 내 집에서? 연간 수백만 원 아끼는 ‘생애말기 케어’ 충격 실태" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-230909-post-49713.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">실시간·이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-230909-post-49713.html" style="text-decoration:none;color:inherit;">병원 장례식장 대신 내 집에서? 연간 수백만 원 아끼는 ‘생애말기 케어’ 충격 실태</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">병원 아닌 내 집에서 존엄한 임종을 맞이하는 성남시 생애말기 케어 시범사업 분석. 비용 절감 효과와 신청 자격, 숨은 함정까지 완벽 정리.</p>
+                  <div class="tags"><span class="tag">#생애말기케어</span><span class="tag">#재택의료</span><span class="tag">#성남시정책</span><span class="tag">#존엄사</span><span class="tag">#의료비절감</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-230900-2026" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 안 내도 될 세금 수십만 원 날린다? 2026 연말정산 숨은 환급금 폭탄 2026년 연말정산, 기혼자는 자녀 수, 4050은 연금계좌가 승부를 가른다! 놓치면 수십만 원 손해 보는 공제 조건과 절세 전략을 10년 차 세무 전문가가 완벽 분석합니다. 연말정산 2026연말정산 세액공제 소득공제 절세전략" data-tags="연말정산|2026연말정산|세액공제|소득공제|절세전략">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-230900-2026.html">
+                  <img class="card-thumb" src="images/20261208-230900-2026.svg" alt="안 내도 될 세금 수십만 원 날린다? 2026 연말정산 숨은 환급금 폭탄" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-230900-2026.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">취업·자격증·지원금</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-230900-2026.html" style="text-decoration:none;color:inherit;">안 내도 될 세금 수십만 원 날린다? 2026 연말정산 숨은 환급금 폭탄</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 7분 읽기</div>
+                  <p style="margin:0;">2026년 연말정산, 기혼자는 자녀 수, 4050은 연금계좌가 승부를 가른다! 놓치면 수십만 원 손해 보는 공제 조건과 절세 전략을 10년 차 세무 전문가가 완벽 분석합니다.</p>
+                  <div class="tags"><span class="tag">#연말정산</span><span class="tag">#2026연말정산</span><span class="tag">#세액공제</span><span class="tag">#소득공제</span><span class="tag">#절세전략</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-230849-post-21224" data-category="경제·핫이슈" data-search="경제·핫이슈 사법부 마비 오나? 민주당 ‘조희대 탄핵안’ 이번주 강행 처리, 숨은 후폭풍 더불어민주당의 조희대 대법원장 탄핵안 이번 주 강행 처리 선언 배경과 6가지 탄핵 사유, 유엔의 경고 및 국내외 정치·경제적 파장을 심층 분석합니다. 조희대탄핵안 사법부독립 더불어민주당 대법원장 정치리스크" data-tags="조희대탄핵안|사법부독립|더불어민주당|대법원장|정치리스크">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-230849-post-21224.html">
+                  <img class="card-thumb" src="images/20261208-230849-post-21224.svg" alt="사법부 마비 오나? 민주당 ‘조희대 탄핵안’ 이번주 강행 처리, 숨은 후폭풍" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-230849-post-21224.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">경제·핫이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-230849-post-21224.html" style="text-decoration:none;color:inherit;">사법부 마비 오나? 민주당 ‘조희대 탄핵안’ 이번주 강행 처리, 숨은 후폭풍</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">더불어민주당의 조희대 대법원장 탄핵안 이번 주 강행 처리 선언 배경과 6가지 탄핵 사유, 유엔의 경고 및 국내외 정치·경제적 파장을 심층 분석합니다.</p>
+                  <div class="tags"><span class="tag">#조희대탄핵안</span><span class="tag">#사법부독립</span><span class="tag">#더불어민주당</span><span class="tag">#대법원장</span><span class="tag">#정치리스크</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-225104-post-97432" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대 기업 채용 비리와 고위공직자 경력 검증 논란 집중 분석! 일반 직장인과 정치인의 학력·경력 기준 차이와 법적 쟁점을 낱낱이 파헤칩니다. 경력사기 이력서검증 고위공직자검증 채용비리 노동법해고" data-tags="경력사기|이력서검증|고위공직자검증|채용비리|노동법해고">
               <div class="post-card-grid">
                 <a class="card-thumb-link" href="posts/20261208-225104-post-97432.html">
                   <img class="card-thumb" src="images/20261208-225104-post-97432.svg" alt="일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-225104-post-97432.svg';">
