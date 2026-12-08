@@ -18,8 +18,10 @@ h2 { margin-top:1.8em; font-size:1.25rem; border-left:4px solid var(--accent); p
 .meta { color:var(--muted); font-size:.9rem; margin-bottom:18px; }
 .tags { display:flex; gap:8px; flex-wrap:wrap; margin:14px 0; }
 .tag { background:#eff6ff; color:#1d4ed8; font-size:.8rem; padding:3px 10px; border-radius:999px; }
-.ad-box, .ad-placeholder { margin:22px 0; padding:16px; text-align:center; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:10px; color:var(--muted); font-size:.88rem; }
-.affiliate-card { margin:28px 0; padding:22px; background:linear-gradient(135deg,#eff6ff,#f8fafc); border:1px solid #bfdbfe; border-radius:14px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:#f8fafc; border-radius:10px; }
+.dynamic-banner-box { margin:26px 0; padding:18px; background:#ffffff; border:1px solid #bfdbfe; border-radius:14px; text-align:center; }
+.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; }
+.affiliate-card { margin:24px 0; padding:22px; background:linear-gradient(135deg,#eff6ff,#f8fafc); border:1px solid #bfdbfe; border-radius:14px; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:#1d4ed8; }
@@ -30,7 +32,25 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
 <body>
   <header><div class="wrap"><a href="index.html">데일리 트렌드 브리핑</a></div></header>
   <main class="wrap">
+    <section class="dynamic-banner-box">
+      <div class="affiliate-badge">실시간 추천 상품</div>
+      <div class="dynamic-banner-inner"><script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
+</script></div>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </section>
     <section class="post-card">
+              <h2><a href="posts/20261208-073503-catl-k.html" style="text-decoration:none;color:inherit;">현대차마저 CATL 손잡았다… K-배터리 내년 전망과 실속형 구매 팁</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>현대차의 CATL 배터리 채택으로 우려되는 K-배터리의 내년 보릿고개 전망과, 전기차 구매를 고민하는 소비자를 위한 실속형 대책을 알려드립니다.</p>
+              <div class="tags"><span class="tag">#K배터리</span><span class="tag">#현대차CATL</span><span class="tag">#전기차전망</span><span class="tag">#보조금전략</span></div>
+            </section><section class="post-card">
+              <h2><a href="posts/20261208-073500-nhn-570.html" style="text-decoration:none;color:inherit;">NHN페이코 570만명 개인정보 유출, 내가 확인해야 할 보안 대처법</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>NHN페이코 고객 570만 명 정보 유출 사태 발생! 생년월일과 계좌번호 등 유출 정보 범위와 실생활 보안 대처법, 자주 묻는 질문을 정리했습니다.</p>
+              <div class="tags"><span class="tag">#NHN페이코</span><span class="tag">#개인정보유출</span><span class="tag">#페이코보안</span><span class="tag">#금융사고대응</span><span class="tag">#스미싱예방</span></div>
+            </section><section class="post-card">
               <h2><a href="posts/20261208-062111-post-19950.html" style="text-decoration:none;color:inherit;">내 비트코인도 위험할까? 공개키 노출 논란과 실생활 대응법</a></h2>
               <div class="meta">2026-12-08</div>
               <p>공개키가 노출된 비트코인 690만 개, 보안 취약점 논란의 핵심 배경과 내 자산을 안전하게 지키는 실천 가이드를 확인하세요.</p>
