@@ -2,7 +2,7 @@ name: Daily Auto Revenue Publisher
 
 on:
   schedule:
-    # 매일 한국시간 오전 7시, 낮 12시, 오후 6시, 밤 10시 자동 실행 (하루 12건)
+    # 매일 한국시간 오전 7시, 낮 12시, 오후 6시, 밤 10시 (UTC 22, 3, 9, 13시) 자동 실행
     - cron: "0 22,3,9,13 * * *"
   workflow_dispatch:
 
@@ -21,9 +21,19 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Migrate site folder to root once
+        run: |
+          if [ -d site/posts ]; then
+            mkdir -p posts
+            cp -rn site/posts/* posts/ 2>/dev/null || true
+            cp -n site/google*.html site/naver*.html . 2>/dev/null || true
+          fi
+
       - name: Run Auto Revenue Bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
           ADSENSE_SLOT_ID: ${{ secrets.ADSENSE_SLOT_ID }}
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
@@ -33,12 +43,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python3 auto_revenue_bot.py --limit 3
+        run: python3 auto_revenue_bot.py --limit 3 --output-dir .
 
       - name: Commit & Push generated site
         run: |
           git config user.name "auto-revenue-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add site data
-          git diff --staged --quiet || git commit -m "chore: auto-publish multi-category posts"
+          git add index.html posts images sitemap.xml rss.xml data google*.html naver*.html 2>/dev/null || git add -A
+          git diff --staged --quiet || git commit -m "chore: auto-publish posts to custom domain root"
           git push
