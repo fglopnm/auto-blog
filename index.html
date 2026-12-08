@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>오늘의 품절·실전꿀팁 포털</title>
+  <meta name="description" content="오늘의 품절·실전꿀팁 포털 - 실시간 핫이슈, 가성비 꿀템, 직장인·자격증·지원금 실전 가이드">
+  <script>(function() {
+  try {
+    var saved = localStorage.getItem('auto_blog_theme_v1');
+    var preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && preferDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();</script>
+  <style>:root {
+  --bg:#f8fafc; --card:#ffffff; --card-alt:#f8fafc; --text:#0f172a; --muted:#475569;
+  --accent:#2563eb; --accent-hover:#1d4ed8; --border:#e2e8f0; --input-bg:#ffffff;
+  --input-border:#cbd5e1; --chip-bg:#f8fafc; --chip-text:#334155;
+  --tag-bg:#eff6ff; --tag-text:#1d4ed8; --cat-bg:#e0e7ff; --cat-text:#3730a3;
+  --tldr-bg:#f0f9ff; --tldr-border:#bae6fd; --tldr-title:#0369a1;
+  --chk-bg:#f0fdf4; --chk-border:#bbf7d0; --chk-title:#166534;
+  --tool-bg:linear-gradient(135deg,#f8fafc,#eff6ff); --tool-border:#bfdbfe;
+  --aff-bg:linear-gradient(135deg,#eff6ff,#f8fafc); --aff-border:#bfdbfe;
+  --header-bg:#0f172a; --table-th:#f1f5f9;
+}
+html[data-theme="dark"] {
+  --bg:#0b1120; --card:#111827; --card-alt:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+  --accent:#3b82f6; --accent-hover:#60a5fa; --border:#1f2937; --input-bg:#0f172a;
+  --input-border:#334155; --chip-bg:#1e293b; --chip-text:#cbd5e1;
+  --tag-bg:#1e3a8a; --tag-text:#bfdbfe; --cat-bg:#312e81; --cat-text:#c7d2fe;
+  --tldr-bg:#0c2239; --tldr-border:#1d4ed8; --tldr-title:#7dd3fc;
+  --chk-bg:#052e16; --chk-border:#166534; --chk-title:#86efac;
+  --tool-bg:linear-gradient(135deg,#111827,#172554); --tool-border:#1e40af;
+  --aff-bg:linear-gradient(135deg,#172554,#111827); --aff-border:#1d4ed8;
+  --header-bg:#020617; --table-th:#1e293b;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .2s,color .2s; }
+.progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
+header { background:var(--header-bg); color:#fff; padding:20px 16px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.wrap { max-width:840px; margin:0 auto; padding:0 16px; }
+header .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:16px; }
+header .header-actions { display:flex; align-items:center; gap:8px; }
+header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
+header .home-pill, .theme-btn { font-size:.84rem; font-weight:600; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; cursor:pointer; transition:.15s; }
+header .home-pill:hover, .theme-btn:hover { background:rgba(255,255,255,.24); }
+.cat-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+.cat-nav::-webkit-scrollbar { display:none; }
+.cat-tab { border:none; background:rgba(255,255,255,.1); color:#e2e8f0; padding:7px 14px; border-radius:999px; font-size:.86rem; cursor:pointer; white-space:nowrap; transition:.15s; }
+.cat-tab:hover { background:rgba(255,255,255,.2); color:#fff; }
+.cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
+.cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
+main { padding:24px 0 60px; }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+.search-panel { padding:16px 20px; }
+.search-row { display:flex; gap:8px; align-items:center; }
+.search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid var(--input-border); border-radius:10px; outline:none; background:var(--input-bg); color:var(--text); }
+.search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+.clear-btn { padding:10px 14px; border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:10px; font-size:.88rem; cursor:pointer; display:none; }
+.clear-btn.show { display:inline-block; }
+.filter-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); font-size:.8rem; padding:4px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
+.chip:hover { border-color:var(--accent); color:var(--accent); }
+.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+.search-status { margin-top:10px; font-size:.85rem; color:var(--muted); }
+.empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:14px; display:none; }
+.tools-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:var(--text); list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:var(--text); }
+.tool-card label { display:block; font-size:.8rem; color:var(--muted); margin-top:6px; }
+.tool-card input { width:100%; padding:8px 10px; border:1px solid var(--input-border); border-radius:8px; margin-top:3px; font-size:.92rem; background:var(--input-bg); color:var(--text); }
+.tool-result { margin-top:10px; padding:10px; background:var(--tag-bg); border-radius:8px; font-size:.86rem; color:var(--tag-text); font-weight:600; line-height:1.5; }
+.recent-box { padding:14px 18px; display:none; }
+.recent-box.show { display:block; }
+.recent-title { font-size:.88rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.recent-links { display:flex; gap:8px; flex-wrap:wrap; }
+.recent-links a { font-size:.82rem; background:var(--chip-bg); color:var(--chip-text); text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--border); }
+.recent-links a:hover { border-color:var(--accent); color:var(--accent); }
+.curation-box { padding:16px 20px; }
+.curation-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.95rem; }
+.live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
+.curation-sub { margin-left:auto; font-size:.78rem; color:var(--muted); }
+.curation-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.curation-list a { color:var(--text); text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed var(--border); opacity:.9; }
+.curation-list li:last-child a { border-bottom:none; }
+.curation-list a:hover { color:var(--accent); opacity:1; }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.cat-badge { display:inline-block; background:var(--cat-bg); color:var(--cat-text); font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
+.bookmark-btn { border:1px solid var(--input-border); background:var(--card); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
+.bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
+.tldr-box { background:var(--tldr-bg); border:1px solid var(--tldr-border); border-radius:12px; padding:16px 18px; margin:18px 0; }
+.tldr-title { font-weight:700; color:var(--tldr-title); font-size:.94rem; margin-bottom:6px; }
+.tldr-box ul { margin:0; padding-left:18px; }
+.toc-box { background:var(--card-alt); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
+.toc-title { font-weight:700; font-size:.92rem; margin-bottom:8px; }
+.toc-box ol { margin:0; padding-left:20px; }
+.toc-box a { color:var(--text); text-decoration:none; font-size:.9rem; opacity:.9; }
+.toc-box a:hover { color:var(--accent); text-decoration:underline; opacity:1; }
+.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); }
+.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
+.content td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.check-box { background:var(--chk-bg); border:1px solid var(--chk-border); border-radius:12px; padding:16px 18px; margin:24px 0; }
+.check-title { font-weight:700; color:var(--chk-title); font-size:.96rem; margin-bottom:10px; }
+.check-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
+.check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
+.check-list label.done span { text-decoration:line-through; color:var(--muted); }
+.load-more-wrap { text-align:center; margin:14px 0 24px; }
+.load-more-btn { background:var(--accent); color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
+.load-more-btn.show { display:inline-block; }
+h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
+h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
+.post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.2rem; }
+.meta { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
+.tags { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
+.tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
+.dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
+.dynamic-banner-inner { display:flex; justify-content:center; align-items:center; overflow-x:auto; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
+.affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
+.affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
+.cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
+.cta-btn:hover { background:var(--accent-hover); }
+.ftc-note { margin-top:12px; font-size:.78rem; color:var(--muted); }
+.source-box { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+.source-box a { color:var(--accent); }
+.related-box h3 { margin:0 0 12px; font-size:1.05rem; }
+.related-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.related-list a { display:block; padding:10px 12px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); font-weight:500; }
+.related-list a:hover { border-color:var(--accent); color:var(--accent); background:var(--card-alt); }
+footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px; border-top:1px solid var(--border); }
+footer a { color:var(--muted); }</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-row">
+        <a href="index.html">오늘의 품절·실전꿀팁 포털</a>
+        <div class="header-actions">
+          <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
+        </div>
+      </div>
+      <nav class="cat-nav" aria-label="카테고리 메뉴">
+        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(17)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(7)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(3)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="search-panel" aria-label="게시글 검색">
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
+        <button id="clearBtn" class="clear-btn" type="button">초기화</button>
+      </div>
+      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="사법부리스크">#사법부리스크</button><button type="button" class="chip" data-tag="시사상식">#시사상식</button><button type="button" class="chip" data-tag="트렌드">#트렌드</button><button type="button" class="chip" data-tag="한공회">#한공회</button><button type="button" class="chip" data-tag="회계세무AI툴">#회계세무AI툴</button><button type="button" class="chip" data-tag="AI회계">#AI회계</button><button type="button" class="chip" data-tag="세무사시험">#세무사시험</button><button type="button" class="chip" data-tag="직장인실무">#직장인실무</button><button type="button" class="chip" data-tag="IBM자격증">#IBM자격증</button><button type="button" class="chip" data-tag="클라우드자격증">#클라우드자격증</button></div>
+      <div id="searchStatus" class="search-status"></div>
+    </section>
+    <details id="calc-panel" class="tools-box">
+  <summary>
+    <span>🧰 무료 실용 계산기 (할인·단가 계산 / 시급·월급·연봉 환산기)</span>
+    <span style="font-size:.82rem;font-weight:500;">클릭해서 열기 ▼</span>
+  </summary>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <h4>🛒 할인·1개당 가성비 계산기</h4>
+      <label>정가 (원)<input id="calcPrice" type="number" value="29900" min="0" step="100"></label>
+      <label>할인율 (%)<input id="calcRate" type="number" value="20" min="0" max="100"></label>
+      <label>묶음 수량 (개)<input id="calcQty" type="number" value="3" min="1"></label>
+      <div id="discountResult" class="tool-result"></div>
+    </div>
+    <div class="tool-card">
+      <h4>💼 시급 → 월급·연봉 즉시 환산기</h4>
+      <label>시급 (원, 주 40시간·월 209시간 기준)<input id="calcHourly" type="number" value="10300" min="0" step="100"></label>
+      <div id="wageResult" class="tool-result"></div>
+    </div>
+  </div>
+</details>
+    <section id="recentHistory" class="recent-box">
+      <div class="recent-title">👀 최근 본 글</div>
+      <div id="recentLinks" class="recent-links"></div>
+    </section>
+    <section class="dynamic-banner-box">
+      <div class="affiliate-badge">실시간 추천 상품</div>
+      <div class="dynamic-banner-inner"><script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
+</script></div>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </section>
+    <section class="curation-box" aria-label="실시간 인기 이슈 모아보기">
+      <div class="curation-head">
+        <span class="live-dot"></span>
+        <strong>지금 뜨는 실시간 속보 · 핫이슈</strong>
+        <span class="curation-sub">원문 출처 바로가기</span>
+      </div>
+      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE9XVzZ2Nl8xSkxuRlJVdUlSaHpsamxnT2NRMUdZWk5sU3lWOTVEX2xCN3g2V3NfQm5hMFg1aS1yMFJLS0g1UVlMU0hRb2FBMWlnSHVnTWR6bGRidmxkdHc?oc=5" target="_blank" rel="noopener noreferrer">가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 - 뉴스톱</a></li><li><a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxPcFAzOHJfMWdxWkFscmxqbkZyLVRfaXotMGs4RF9RZzY0RUNuMVB3RUlqZG9HOEp4YTJBV04xTkJHZ3BQdVh2YkhMS2dSdUpzbFBsX2R5MEN1cDNDZ010VW5HeG1kTEdEdFJKdGtDVEJ3VDV0TnRVTzBtX3lBdXE2VlB1c3FDQmk3a0RJZWtyaVo3cjFVNWdYQllMYjNDZVJQS3c?oc=5" target="_blank" rel="noopener noreferrer">2027년 소상공인 지원 이렇게 달라집니다 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxOa0Zhc2FRa1lTc3FHVWs5Q09BMmRtUkZHYTMteUxNTnFld3VXSE9pOWhLY0Y5TGR5N2wtUVhwOGhFaE1VNkJmWHZteWZJWVJEWHVFQ3F4VlIyVlBCVXF3b1RPNkZ0YTN4b3RrZFNTZ3JxR3RHdzV4S0dNaDczLTZWcEswNVl2bEU?oc=5" target="_blank" rel="noopener noreferrer">대구지법 부장판사들 &quot;정치적 이유로 탄핵 남용 반대&quot; - 조선일보</a></li><li><a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFAtRVoyQ09ES1RGN3NiQV8tem5NUXlGcVBQcDQ3MGw3VGV4b0oxQWhoNUxlSWYwa200NUFwUF9jNmZQRHlkZFRLMUdYb1NPdHhEakJjVXVUZWczbVNSanZlQUlEOTNrVDFFckZfcmI3c2XSAXRBVV95cUxOUzFwVW5RMkt1a2xWdEd1Q0FTa011NHN0Y0xfNnZJTHpXMEtxNkdzX3VlMXpQMThSSktBS2V3NFg1QjhROVFZV2QweHd6SmdENDJJanh5N3hhS002TFEtcEFfQ3pxaTRlQjgyS3FrS0NjLWhvcA?oc=5" target="_blank" rel="noopener noreferrer">올해 다이소 품절 대란 일으킨 ‘그 상품’ 뭐길래? - 이뉴스투데이</a></li><li><a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxPaGJIb3NZNlpMcmkzS29wSUZiZnVqVFZGbzVtYzN4NTNOcU1kTzdiczRmVlhVc09JRnZPTXkzbnl6NWtGT3FON0E2OVVqbGZJNmdaMlc2SmhEZnJ2RndnRlhVMXc0OXpreDJjdTlOYjRNdmJpUENUQTRlektoRTdjaE5SVTg4X3VPeWZuQjZkTlkxR2tjS1FfdTBseXRzbmw5OE5sdktUMFNURzhnaElaMTY5VkVVS2NJczRzVlEya25XTWI4cmVSS3RJMGUxLURQZU5N?oc=5" target="_blank" rel="noopener noreferrer">더 많은 학습자가 더 빠르게 자격증을 취득할 수 있도록 지원하는 IBM Center for Cloud Training의 ‘Summer of Certification’ - IBM</a></li></ul>
+    </section>
+    <div id="postList">
+      <section class="post-card" data-slug="20261208-125139-post-11090" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 한공회 회계·세무 ai툴 무료 지원! 수험생·직장인 활용법 한국공인회계사회의 회계·세무 ai툴 무료 지원 소식과 수험생, 실무 직장인이 이를 200% 활용하는 실전 가이드를 확인하세요. 한공회 회계세무ai툴 ai회계 세무사시험 직장인실무" data-tags="한공회|회계세무AI툴|AI회계|세무사시험|직장인실무">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-125139-post-11090.html" style="text-decoration:none;color:inherit;">한공회 회계·세무 AI툴 무료 지원! 수험생·직장인 활용법</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>한국공인회계사회의 회계·세무 AI툴 무료 지원 소식과 수험생, 실무 직장인이 이를 200% 활용하는 실전 가이드를 확인하세요.</p>
+              <div class="tags"><span class="tag">#한공회</span><span class="tag">#회계세무AI툴</span><span class="tag">#AI회계</span><span class="tag">#세무사시험</span><span class="tag">#직장인실무</span></div>
+            </section><section class="post-card" data-slug="20261208-125132-post-70481" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 ibm 서머 오브 서티피케이션으로 클라우드 자격증 취득하기 직장인과 취준생을 위한 ibm 클라우드 자격증 단기 취득 가이드! 서머 오브 서티피케이션 프로그램으로 커리어 스펙을 빠르게 높여보세요. ibm자격증 클라우드자격증 it스펙업 직장인자기계발 서머오브서티피케이션" data-tags="IBM자격증|클라우드자격증|IT스펙업|직장인자기계발|서머오브서티피케이션">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-125132-post-70481.html" style="text-decoration:none;color:inherit;">IBM 서머 오브 서티피케이션으로 클라우드 자격증 취득하기</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>직장인과 취준생을 위한 IBM 클라우드 자격증 단기 취득 가이드! 서머 오브 서티피케이션 프로그램으로 커리어 스펙을 빠르게 높여보세요.</p>
+              <div class="tags"><span class="tag">#IBM자격증</span><span class="tag">#클라우드자격증</span><span class="tag">#IT스펙업</span><span class="tag">#직장인자기계발</span><span class="tag">#서머오브서티피케이션</span></div>
+            </section><section class="post-card" data-slug="20261208-125126-post-14012" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵소추안 발의 논란, 쟁점과 파장 총정리 최근 정치권의 대법원장 탄핵 추진과 대구지법 판사들의 반발 성명 배경, 핵심 쟁점 및 향후 정국 파장을 실무적 관점에서 알기 쉽게 정리합니다. 조희대탄핵 대법원장탄핵 사법부리스크 탄핵소추안 시사상식" data-tags="조희대탄핵|대법원장탄핵|사법부리스크|탄핵소추안|시사상식">
+              <div class="card-top">
+                <span class="cat-badge">실시간·이슈</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-125126-post-14012.html" style="text-decoration:none;color:inherit;">조희대 대법원장 탄핵소추안 발의 논란, 쟁점과 파장 총정리</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>최근 정치권의 대법원장 탄핵 추진과 대구지법 판사들의 반발 성명 배경, 핵심 쟁점 및 향후 정국 파장을 실무적 관점에서 알기 쉽게 정리합니다.</p>
+              <div class="tags"><span class="tag">#조희대탄핵</span><span class="tag">#대법원장탄핵</span><span class="tag">#사법부리스크</span><span class="tag">#탄핵소추안</span><span class="tag">#시사상식</span></div>
+            </section><section class="post-card" data-slug="20261208-093523-post-66289" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드 단순 차단을 넘어선 현대적 보안 전략. 직장인과 실무자가 꼭 알아야 할 비즈니스 연속성 확보 및 리스크 관리 가이드. 정보보안 비즈니스연속성 실무가이드 보안트렌드 리스크관리" data-tags="정보보안|비즈니스연속성|실무가이드|보안트렌드|리스크관리">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093523-post-66289.html" style="text-decoration:none;color:inherit;">보안은 사고 예방이 끝이 아니다: 비즈니스 연속성 실전 가이드</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>단순 차단을 넘어선 현대적 보안 전략. 직장인과 실무자가 꼭 알아야 할 비즈니스 연속성 확보 및 리스크 관리 가이드.</p>
+              <div class="tags"><span class="tag">#정보보안</span><span class="tag">#비즈니스연속성</span><span class="tag">#실무가이드</span><span class="tag">#보안트렌드</span><span class="tag">#리스크관리</span></div>
+            </section><section class="post-card" data-slug="20261208-093515-post-11087" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 정리수납전문가 자격증 무료 취득 방법과 실전 활용 팁 한국자격증협회 정리수납전문가 자격증 무료 수강 지원 소식! 직장인과 주부를 위한 자격 취득 혜택부터 실생활 활용법, 주의사항까지 완벽 정리. 정리수납전문가 자격증무료수강 한국자격증협회 생활실무자격증" data-tags="정리수납전문가|자격증무료수강|한국자격증협회|생활실무자격증">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093515-post-11087.html" style="text-decoration:none;color:inherit;">정리수납전문가 자격증 무료 취득 방법과 실전 활용 팁</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>한국자격증협회 정리수납전문가 자격증 무료 수강 지원 소식! 직장인과 주부를 위한 자격 취득 혜택부터 실생활 활용법, 주의사항까지 완벽 정리.</p>
+              <div class="tags"><span class="tag">#정리수납전문가</span><span class="tag">#자격증무료수강</span><span class="tag">#한국자격증협회</span><span class="tag">#생활실무자격증</span></div>
+            </section><section class="post-card" data-slug="20261208-093504-post-27905" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵안 발의 배경과 쟁점 총정리 더불어민주당의 조희대 대법원장 탄핵안 발의 추진 배경과 여야 쟁점, 향후 정국 파장을 알기 쉽게 정리한 실전 가이드입니다. 조희대 대법원장탄핵 민주당 정국이슈 시사상식" data-tags="조희대|대법원장탄핵|민주당|정국이슈|시사상식">
+              <div class="card-top">
+                <span class="cat-badge">실시간·이슈</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-093504-post-27905.html" style="text-decoration:none;color:inherit;">조희대 대법원장 탄핵안 발의 배경과 쟁점 총정리</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>더불어민주당의 조희대 대법원장 탄핵안 발의 추진 배경과 여야 쟁점, 향후 정국 파장을 알기 쉽게 정리한 실전 가이드입니다.</p>
+              <div class="tags"><span class="tag">#조희대</span><span class="tag">#대법원장탄핵</span><span class="tag">#민주당</span><span class="tag">#정국이슈</span><span class="tag">#시사상식</span></div>
+            </section><section class="post-card" data-slug="20261208-092754-post-9330" data-category="실시간·이슈" data-search="실시간·이슈 조희대 대법원장 탄핵안 발의 쟁점과 여야 충돌 총정리 더불어민주당의 조희대 대법원장 탄핵안 발의 배경과 여야의 엇갈린 입법·사법부 갈등 쟁점을 알기 쉽게 정리해 드립니다. 조희대탄핵 대법원장탄핵 여야갈등 사법부리스크 정치이슈" data-tags="조희대탄핵|대법원장탄핵|여야갈등|사법부리스크|정치이슈">
+              <div class="card-top">
+                <span class="cat-badge">실시간·이슈</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-092754-post-9330.html" style="text-decoration:none;color:inherit;">조희대 대법원장 탄핵안 발의 쟁점과 여야 충돌 총정리</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>더불어민주당의 조희대 대법원장 탄핵안 발의 배경과 여야의 엇갈린 입법·사법부 갈등 쟁점을 알기 쉽게 정리해 드립니다.</p>
+              <div class="tags"><span class="tag">#조희대탄핵</span><span class="tag">#대법원장탄핵</span><span class="tag">#여야갈등</span><span class="tag">#사법부리스크</span><span class="tag">#정치이슈</span></div>
+            </section><section class="post-card" data-slug="20261208-092751-ai-aws" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 파편화된 ai 툴 한계 극복! aws 퀵으로 업무 완결하는 법 여러 ai 툴을 쓰느라 지치셨나요? aws 퀵으로 업무를 하나로 연결하고 생산성을 극대화하는 실전 가이드를 확인하세요. aws퀵 업무자동화 ai툴 직장인생산성" data-tags="AWS퀵|업무자동화|AI툴|직장인생산성">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-092751-ai-aws.html" style="text-decoration:none;color:inherit;">파편화된 AI 툴 한계 극복! AWS 퀵으로 업무 완결하는 법</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>여러 AI 툴을 쓰느라 지치셨나요? AWS 퀵으로 업무를 하나로 연결하고 생산성을 극대화하는 실전 가이드를 확인하세요.</p>
+              <div class="tags"><span class="tag">#AWS퀵</span><span class="tag">#업무자동화</span><span class="tag">#AI툴</span><span class="tag">#직장인생산성</span></div>
+            </section><section class="post-card" data-slug="20261208-092730-2027" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 2027년 소상공인 지원 정책 대변화: 직장인·예비창업자 필독 가이드 2027년 달라지는 소상공인 지원 정책의 핵심과 자금 확보 전략, 업종별 맞춤 대응법을 실무 중심으로 완벽하게 정리해드립니다. 소상공인지원 2027년정책 정부지원금 자영업자실무" data-tags="소상공인지원|2027년정책|정부지원금|자영업자실무">
+              <div class="card-top">
+                <span class="cat-badge">취업·자격증·지원금</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-092730-2027.html" style="text-decoration:none;color:inherit;">2027년 소상공인 지원 정책 대변화: 직장인·예비창업자 필독 가이드</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>2027년 달라지는 소상공인 지원 정책의 핵심과 자금 확보 전략, 업종별 맞춤 대응법을 실무 중심으로 완벽하게 정리해드립니다.</p>
+              <div class="tags"><span class="tag">#소상공인지원</span><span class="tag">#2027년정책</span><span class="tag">#정부지원금</span><span class="tag">#자영업자실무</span></div>
+            </section><section class="post-card" data-slug="20261208-090917-post-39877" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 올해 다이소 품절 대란템 정체와 구매 성공 꿀팁 총정리 올해 다이소에서 품절 대란을 일으킨 화제의 상품 분석부터 장단점 비교, 재고 확인 꿀팁과 실전 체크리스트까지 한눈에 확인하세요. 다이소품절대란 다이소추천템 다이소꿀템 품절대란상품 쇼핑정보" data-tags="다이소품절대란|다이소추천템|다이소꿀템|품절대란상품|쇼핑정보">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-090917-post-39877.html" style="text-decoration:none;color:inherit;">올해 다이소 품절 대란템 정체와 구매 성공 꿀팁 총정리</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>올해 다이소에서 품절 대란을 일으킨 화제의 상품 분석부터 장단점 비교, 재고 확인 꿀팁과 실전 체크리스트까지 한눈에 확인하세요.</p>
+              <div class="tags"><span class="tag">#다이소품절대란</span><span class="tag">#다이소추천템</span><span class="tag">#다이소꿀템</span><span class="tag">#품절대란상품</span><span class="tag">#쇼핑정보</span></div>
+            </section><section class="post-card" data-slug="20261208-090917-post-38718" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [트렌드 브리핑] [자막뉴스] 편의점 갈 때마다 사먹었는데…&#x27;품절대란&#x27; 간식서 식중독균 발견돼 &#x27;판매 중단&#x27; - sbs 뉴스 [자막뉴스] 편의점 갈 때마다 사먹었는데…&#x27;품절대란&#x27; 간식서 식중독균 발견돼 &#x27;판매 중단&#x27; sbs 뉴스 트렌드 가성비 꿀템" data-tags="트렌드|가성비|꿀템">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-090917-post-38718.html" style="text-decoration:none;color:inherit;">[트렌드 브리핑] [자막뉴스] 편의점 갈 때마다 사먹었는데…&#x27;품절대란&#x27; 간식서 식중독균 발견돼 &#x27;판매 중단&#x27; - SBS 뉴스</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>[자막뉴스] 편의점 갈 때마다 사먹었는데…&#x27;품절대란&#x27; 간식서 식중독균 발견돼 &#x27;판매 중단&#x27; SBS 뉴스</p>
+              <div class="tags"><span class="tag">#트렌드</span><span class="tag">#가성비</span><span class="tag">#꿀템</span></div>
+            </section><section class="post-card" data-slug="20261208-085725-post-43608" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 다이소 패딩 조끼 5천원 품절 대란! &#x27;다이클로&#x27; 실속 구매 팁 다이소 5000원 패딩 조끼 전 사이즈 품절 대란! &#x27;다이클로&#x27; 신드롬의 이유와 실생활 활용 팁, 재고 확인법을 확인하세요. 다이소 다이소패딩조끼 다이클로 가성비패션 겨울준비" data-tags="다이소|다이소패딩조끼|다이클로|가성비패션|겨울준비">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-085725-post-43608.html" style="text-decoration:none;color:inherit;">다이소 패딩 조끼 5천원 품절 대란! &#x27;다이클로&#x27; 실속 구매 팁</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>다이소 5000원 패딩 조끼 전 사이즈 품절 대란! &#x27;다이클로&#x27; 신드롬의 이유와 실생활 활용 팁, 재고 확인법을 확인하세요.</p>
+              <div class="tags"><span class="tag">#다이소</span><span class="tag">#다이소패딩조끼</span><span class="tag">#다이클로</span><span class="tag">#가성비패션</span><span class="tag">#겨울준비</span></div>
+            </section><section class="post-card" data-slug="20261208-085722-post-87550" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [트렌드 브리핑] 가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 - 뉴스톱 가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 뉴스톱 트렌드 자동화브리핑 추천정보" data-tags="트렌드|자동화브리핑|추천정보">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-085722-post-87550.html" style="text-decoration:none;color:inherit;">[트렌드 브리핑] 가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 - 뉴스톱</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>가성비 열풍에 다이소 견제구…日 100엔숍 ‘와츠’ 한국 상륙 뉴스톱</p>
+              <div class="tags"><span class="tag">#트렌드</span><span class="tag">#자동화브리핑</span><span class="tag">#추천정보</span></div>
+            </section><section class="post-card" data-slug="20261208-073503-catl-k" data-category="IT·AI실무" data-search="it·ai실무 현대차마저 catl 손잡았다… k-배터리 내년 전망과 실속형 구매 팁 현대차의 catl 배터리 채택으로 우려되는 k-배터리의 내년 보릿고개 전망과, 전기차 구매를 고민하는 소비자를 위한 실속형 대책을 알려드립니다. k배터리 현대차catl 전기차전망 보조금전략" data-tags="K배터리|현대차CATL|전기차전망|보조금전략">
+              <div class="card-top">
+                <span class="cat-badge">IT·AI실무</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-073503-catl-k.html" style="text-decoration:none;color:inherit;">현대차마저 CATL 손잡았다… K-배터리 내년 전망과 실속형 구매 팁</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>현대차의 CATL 배터리 채택으로 우려되는 K-배터리의 내년 보릿고개 전망과, 전기차 구매를 고민하는 소비자를 위한 실속형 대책을 알려드립니다.</p>
+              <div class="tags"><span class="tag">#K배터리</span><span class="tag">#현대차CATL</span><span class="tag">#전기차전망</span><span class="tag">#보조금전략</span></div>
+            </section><section class="post-card" data-slug="20261208-073500-nhn-570" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 nhn페이코 570만명 개인정보 유출, 내가 확인해야 할 보안 대처법 nhn페이코 고객 570만 명 정보 유출 사태 발생! 생년월일과 계좌번호 등 유출 정보 범위와 실생활 보안 대처법, 자주 묻는 질문을 정리했습니다. nhn페이코 개인정보유출 페이코보안 금융사고대응 스미싱예방" data-tags="NHN페이코|개인정보유출|페이코보안|금융사고대응|스미싱예방">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-073500-nhn-570.html" style="text-decoration:none;color:inherit;">NHN페이코 570만명 개인정보 유출, 내가 확인해야 할 보안 대처법</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>NHN페이코 고객 570만 명 정보 유출 사태 발생! 생년월일과 계좌번호 등 유출 정보 범위와 실생활 보안 대처법, 자주 묻는 질문을 정리했습니다.</p>
+              <div class="tags"><span class="tag">#NHN페이코</span><span class="tag">#개인정보유출</span><span class="tag">#페이코보안</span><span class="tag">#금융사고대응</span><span class="tag">#스미싱예방</span></div>
+            </section><section class="post-card" data-slug="20261208-062111-post-19950" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 내 비트코인도 위험할까? 공개키 노출 논란과 실생활 대응법 공개키가 노출된 비트코인 690만 개, 보안 취약점 논란의 핵심 배경과 내 자산을 안전하게 지키는 실천 가이드를 확인하세요. 비트코인 암호화폐보안 공개키노출 블록체인 콜드월렛" data-tags="비트코인|암호화폐보안|공개키노출|블록체인|콜드월렛">
+              <div class="card-top">
+                <span class="cat-badge">다이소·생활꿀템</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-062111-post-19950.html" style="text-decoration:none;color:inherit;">내 비트코인도 위험할까? 공개키 노출 논란과 실생활 대응법</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>공개키가 노출된 비트코인 690만 개, 보안 취약점 논란의 핵심 배경과 내 자산을 안전하게 지키는 실천 가이드를 확인하세요.</p>
+              <div class="tags"><span class="tag">#비트코인</span><span class="tag">#암호화폐보안</span><span class="tag">#공개키노출</span><span class="tag">#블록체인</span><span class="tag">#콜드월렛</span></div>
+            </section><section class="post-card" data-slug="20261208-062103-19-ai" data-category="IT·AI실무" data-search="it·ai실무 19세 고졸 ai 신인류 등장! 세계적 학회 논문 채택 비결과 배울 점 19세 고졸 개발자가 세계적인 ai 학회에서 논문이 채택된 사연과, 정규 교육 없이도 ai 전문가로 성장할 수 있는 실천 가이드를 확인하세요. ai신인류 고졸개발자 ai논문 자기주도학습 인공지능공부법" data-tags="AI신인류|고졸개발자|AI논문|자기주도학습|인공지능공부법">
+              <div class="card-top">
+                <span class="cat-badge">IT·AI실무</span>
+                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              </div>
+              <h2><a href="posts/20261208-062103-19-ai.html" style="text-decoration:none;color:inherit;">19세 고졸 AI 신인류 등장! 세계적 학회 논문 채택 비결과 배울 점</a></h2>
+              <div class="meta">2026-12-08</div>
+              <p>19세 고졸 개발자가 세계적인 AI 학회에서 논문이 채택된 사연과, 정규 교육 없이도 AI 전문가로 성장할 수 있는 실천 가이드를 확인하세요.</p>
+              <div class="tags"><span class="tag">#AI신인류</span><span class="tag">#고졸개발자</span><span class="tag">#AI논문</span><span class="tag">#자기주도학습</span><span class="tag">#인공지능공부법</span></div>
+            </section>
+    </div>
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="load-more-btn" type="button">이전 글 더보기</button>
+    </div>
+    <div id="emptyState" class="empty-state">
+      조건에 맞는 글이 없습니다. 다른 카테고리나 키워드를 선택해 보세요.
+    </div>
+  </main>
+  <footer>© 2026 오늘의 품절·실전꿀팁 포털 · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
+  <script>(function() {
+  var btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  function sync() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+    btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  }
+  btn.addEventListener('click', function() {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+    }
+    sync();
+  });
+  sync();
+})();</script>
+  <script>(function() {
+  const STORAGE_KEY = 'auto_blog_bookmarks_v1';
+  const RECENT_KEY = 'auto_blog_recent_v1';
+  const PAGE_SIZE = 12;
+
+  const input = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const statusEl = document.getElementById('searchStatus');
+  const emptyEl = document.getElementById('emptyState');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  const cards = Array.from(document.querySelectorAll('.post-card'));
+  const chips = Array.from(document.querySelectorAll('.chip'));
+  const catTabs = Array.from(document.querySelectorAll('.cat-tab'));
+  const savedCountEl = document.getElementById('savedCount');
+
+  let activeCat = '';
+  let activeTag = '';
+  let visibleLimit = PAGE_SIZE;
+
+  function loadSaved() {
+    try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
+    catch { return new Set(); }
+  }
+  function saveSet(set) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set))); } catch {}
+  }
+
+  let savedSet = loadSaved();
+
+  try {
+    const recents = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    const rBox = document.getElementById('recentHistory');
+    const rLinks = document.getElementById('recentLinks');
+    if (recents.length > 0 && rBox && rLinks) {
+      rLinks.innerHTML = recents.map(x =>
+        '<a href="posts/' + encodeURIComponent(x.slug) + '.html">' + x.title.replace(/</g, '&lt;') + '</a>'
+      ).join('');
+      rBox.classList.add('show');
+    }
+  } catch {}
+
+  function syncBookmarkUI() {
+    if (savedCountEl) savedCountEl.textContent = '(' + savedSet.size + ')';
+    cards.forEach(card => {
+      const slug = card.dataset.slug || '';
+      const btn = card.querySelector('.bookmark-btn');
+      if (!btn) return;
+      const isSaved = savedSet.has(slug);
+      btn.classList.toggle('saved', isSaved);
+      btn.textContent = isSaved ? '★ 찜됨' : '☆ 찜하기';
+    });
+  }
+
+  function applyFilter(resetPage) {
+    if (resetPage) visibleLimit = PAGE_SIZE;
+    const q = (input.value || '').trim().toLowerCase();
+    clearBtn.classList.toggle('show', q.length > 0 || activeTag !== '' || activeCat !== '');
+
+    const matched = [];
+    cards.forEach(card => {
+      const text = card.dataset.search || '';
+      const tags = (card.dataset.tags || '').split('|').filter(Boolean);
+      const cat = card.dataset.category || '';
+      const slug = card.dataset.slug || '';
+      const matchQuery = !q || text.includes(q);
+      const matchTag = !activeTag || tags.includes(activeTag);
+      const matchCat = !activeCat || (activeCat === '__SAVED__' ? savedSet.has(slug) : cat === activeCat);
+      if (matchQuery && matchTag && matchCat) matched.push(card);
+      card.style.display = 'none';
+    });
+
+    matched.slice(0, visibleLimit).forEach(c => c.style.display = '');
+    const remaining = matched.length - visibleLimit;
+    if (loadMoreBtn) {
+      loadMoreBtn.classList.toggle('show', remaining > 0);
+      if (remaining > 0) loadMoreBtn.textContent = '이전 글 더보기 (' + remaining + '건 남음)';
+    }
+
+    if (q || activeTag || activeCat) {
+      const catLabel = activeCat === '__SAVED__' ? '★ 찜한 글' : activeCat;
+      const label = [catLabel, activeTag ? '#' + activeTag : '', q ? '"' + input.value.trim() + '"' : ''].filter(Boolean).join(' · ');
+      statusEl.textContent = label + ' 결과: ' + matched.length + '건 (전체 ' + cards.length + '건)';
+    } else {
+      statusEl.textContent = '전체 ' + cards.length + '개의 실전 정보·꿀템 가이드가 정리되어 있습니다.';
+    }
+    emptyEl.style.display = (cards.length > 0 && matched.length === 0) ? 'block' : 'none';
+  }
+
+  cards.forEach(card => {
+    const btn = card.querySelector('.bookmark-btn');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const slug = card.dataset.slug || '';
+      if (savedSet.has(slug)) savedSet.delete(slug);
+      else savedSet.add(slug);
+      saveSet(savedSet);
+      syncBookmarkUI();
+      applyFilter(false);
+    });
+  });
+
+  catTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      activeCat = tab.dataset.cat || '';
+      catTabs.forEach(t => t.classList.toggle('active', t === tab));
+      applyFilter(true);
+    });
+  });
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      activeTag = chip.dataset.tag || '';
+      chips.forEach(c => c.classList.toggle('active', c === chip));
+      applyFilter(true);
+    });
+  });
+
+  input.addEventListener('input', () => applyFilter(true));
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    activeTag = '';
+    activeCat = '';
+    chips.forEach(c => c.classList.toggle('active', c.dataset.tag === ''));
+    catTabs.forEach(t => t.classList.toggle('active', t.dataset.cat === ''));
+    applyFilter(true);
+    input.focus();
+  });
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
+      applyFilter(false);
+    });
+  }
+
+  function updateDiscountCalc() {
+    const price = parseFloat(document.getElementById('calcPrice')?.value || '0') || 0;
+    const rate = parseFloat(document.getElementById('calcRate')?.value || '0') || 0;
+    const qty = Math.max(1, parseFloat(document.getElementById('calcQty')?.value || '1') || 1);
+    const finalPrice = Math.max(0, Math.round(price * (1 - rate / 100)));
+    const saved = Math.max(0, Math.round(price - finalPrice));
+    const unit = Math.round(finalPrice / qty);
+    const out = document.getElementById('discountResult');
+    if (out) {
+      out.textContent = '최종가: ' + finalPrice.toLocaleString() + '원 (절약 ' + saved.toLocaleString() + '원 · 1개당 ' + unit.toLocaleString() + '원)';
+    }
+  }
+  ['calcPrice', 'calcRate', 'calcQty'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateDiscountCalc);
+  });
+
+  function updateWageCalc() {
+    const hourly = parseFloat(document.getElementById('calcHourly')?.value || '0') || 0;
+    const monthly = Math.round(hourly * 209);
+    const yearly = monthly * 12;
+    const out = document.getElementById('wageResult');
+    if (out) {
+      out.textContent = '예상 월급(주휴포함): 약 ' + monthly.toLocaleString() + '원 / 연봉 환산: 약 ' + yearly.toLocaleString() + '원';
+    }
+  }
+  document.getElementById('calcHourly')?.addEventListener('input', updateWageCalc);
+
+  updateDiscountCalc();
+  updateWageCalc();
+  syncBookmarkUI();
+  applyFilter(true);
+})();</script>
+</body>
+</html>
