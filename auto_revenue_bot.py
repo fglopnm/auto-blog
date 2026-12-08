@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot v2.1 (다크모드 + 체류시간 극대화 멀티카테고리 자동화 포털)
-===========================================================================
+Auto Revenue Bot v2.3 (10개 단위 페이지네이션 + 심층 SEO/JSON-LD + 6대 분야 멀티 수집 + 편의 UX)
+==================================================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
 1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
 
-[v2.1 핵심 기능]
-1. 4대 핵심 분야 멀티 RSS 라운드 로빈 수집 (실시간 핫이슈 / 품절·가성비 꿀템 /
-   직장인·비전문직·전문직 지원금·자격증·절세 / IT·AI 실무 꿀팁)
-2. Gemini 심층 SEO 가이드 생성 (3줄 요약 + 자동 목차 + 비교표 + 인터랙티브 체크리스트 + FAQ)
-   + 503/429 일시 오류 자동 재시도
-3. 체류시간 극대화 UX:
-   - 🌙 다크 모드 / ☀️ 라이트 모드 전환 버튼 (메인·게시글 전체 동기화 & 자동 저장)
-   - 상단 읽기 진행률 바(Reading Progress Bar) & 예상 읽기 시간
-   - 메인 내장 무료 실용 도구 (할인·단가 계산기 / 시급·월급·연봉 환산기)
-   - 자동 카테고리 분류 탭 + 실시간 키워드 검색 + 인기 태그 필터
-   - 찜하기(북마크) + 최근 본 글 기록 + 12개씩 더보기 페이지네이션
-   - 합법적 RSS 실시간 이슈 속보 큐레이션 + 게시글 하단 관련 글 추천
-4. 수익화: 쿠팡 파트너스 실시간 다이나믹 배너 + 추천 카드(공정위 문구 자동) + 구글 애드센스
-5. 하루 4회(07시·12시·18시·22시 KST) 자동 발행으로 하루 12건·월 360건 자동 축적
+[v2.3 핵심 업그레이드]
+1. 6대 핵심 분야 멀티 RSS 수집 (1회 최대 48건 후보 수집, 하루 4회 × 4건 = 하루 16건 발행):
+   - 품절·가성비 꿀템 / 직장인·자격증·지원금 / AI·IT 실무 / 주거·청약·교통비 / N잡·소상공인 / 실시간 핫이슈
+2. AI 심층 SEO 가이드 (2,400~3,000자 이상) + 검색 최적화:
+   - <link rel="canonical"> 표준 주소 및 Google/Naver JSON-LD(Article) 구조화 데이터 자동 삽입
+3. 10개 단위 숫자 페이지네이션 (< 이전 [1] [2] [3] 다음 >):
+   - 글이 10개 초과 시 자동으로 페이지 번호 생성 (카테고리·태그·검색 필터와 연동)
+4. 방문자 가독성 & 체류시간 UX:
+   - 게시글 하단 🔗 링크 복사(공유) 버튼 + ⬅️ 이전 글 / 다음 글 ➡️ 이동
+   - 본문 글자 크기 조절 (가- / 가+) & 🌙 다크모드/☀️ 라이트모드 & ⬆ 맨 위로 버튼
+   - 카드별 예상 읽기 시간(⏱ 약 N분) 표시 + 무료 실용 계산기 + 찜하기 + 최근 본 글
+5. 저작권 안전 자동 이미지 수집 (Pexels / Pixabay / Openverse CC0) + 맞춤형 SVG 썸네일 백업
 """
 
 from __future__ import annotations
@@ -34,6 +32,7 @@ import os
 import re
 import sqlite3
 import sys
+import textwrap
 import time
 import urllib.error
 import urllib.parse
@@ -45,7 +44,7 @@ from typing import Any
 
 
 # =============================================================================
-# 1. 기본 설정 (4대 고클릭·실용 멀티 RSS & 카테고리 규칙)
+# 1. 기본 설정 (6대 고클릭·실용 멀티 RSS & 카테고리 규칙 & 이미지 팔레트)
 # =============================================================================
 DEFAULT_FEEDS = [
     # 1) 품절대란·신상·가성비 꿀템 (쿠팡 전환율 최상)
@@ -54,15 +53,14 @@ DEFAULT_FEEDS = [
         "%28%EB%8B%A4%EC%9D%B4%EC%86%8C%20OR%20%ED%8E%B8%EC%9D%98%EC%A0%90%20OR%20"
         "%EC%98%AC%EB%A6%AC%EB%B8%8C%EC%98%81%20OR%20%EC%BD%94%EC%8A%A4%ED%8A%B8%EC%BD%94%29%20"
         "%28%ED%92%88%EC%A0%88%20OR%20%EC%8B%A0%EC%83%81%20OR%20%EA%BF%80%ED%85%9C%20OR%20"
-        "%EA%B0%80%EC%84%B1%EB%B9%84%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+        "%EA%B0%80%84%EC%84%B1%EB%B9%84%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
     ),
-    # 2) 직장인·비전문직·전문직·자영업자 필수 (자격증·국비지원·지원금·연말정산·실업급여)
+    # 2) 직장인·비전문직·전문직 필수 (자격증·국비지원·연말정산·실업급여·정부지원금)
     (
         "https://news.google.com/rss/search?q="
         "%28%EC%A7%81%EC%9E%A5%EC%9D%B8%20OR%20%EC%9E%90%EA%B2%A9%EC%A6%9D%20OR%20"
         "%EA%B5%AD%EB%B9%84%EC%A7%80%EC%9B%90%20OR%20%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%20OR%20"
-        "%EC%8B%A4%EC%97%85%EA%B8%89%EC%97%AC%20OR%20%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%EA%B8%88%20OR%20"
-        "%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+        "%EC%8B%A4%EC%97%85%EA%B8%89%EC%97%AC%20OR%20%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%EA%B8%88%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
     ),
     # 3) IT·AI 업무 자동화·생산성 무료 툴·생활 꿀팁
     (
@@ -71,7 +69,20 @@ DEFAULT_FEEDS = [
         "%EC%83%9D%EC%82%B0%EC%84%B1%20%EC%95%B1%20OR%20%EB%AC%B4%EB%A3%8C%20%ED%88%B4%20OR%20"
         "%EC%83%9D%ED%99%9C%EA%BF%80%ED%8C%81%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
     ),
-    # 4) 대한민국 실시간 주요 핫이슈
+    # 4) 주거·청약·월세지원·교통비·K패스·생활비 절약
+    (
+        "https://news.google.com/rss/search?q="
+        "%28%EC%B2%AD%EB%85%84%20%EC%9B%94%EC%84%B8%EC%A7%80%EC%9B%90%20OR%20K%ED%8C%A8%EC%8A%A4%20OR%20"
+        "%EC%A3%BC%EA%B1%B0%EA%B8%89%EC%97%AC%20OR%20%EC%B2%AD%EC%95%BD%20OR%20%EA%B3%B5%EA%B3%BC%EA%B8%88%20%EC%A0%88%EC%95%BD%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+    ),
+    # 5) 소상공인·자영업·N잡·부업·창업 지원
+    (
+        "https://news.google.com/rss/search?q="
+        "%28%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8%20%EC%A7%80%EC%9B%90%EA%B8%88%20OR%20"
+        "%ED%94%84%EB%A6%AC%EB%9E%9C%EC%84%9C%20%EC%84%B8%EA%B8%88%20OR%20%EB%B6%80%EC%97%85%20OR%20"
+        "%EC%B0%BD%EC%97%85%EC%A7%80%EC%9B%90%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+    ),
+    # 6) 대한민국 실시간 주요 핫이슈
     "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko",
 ]
 
@@ -83,7 +94,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/2.1; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/2.3; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -95,11 +106,57 @@ FTC_DISCLOSURE_KO = (
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
     ("다이소·생활꿀템", ("다이소", "생활", "자취", "주방", "청소", "수납", "다이클로", "패딩", "와츠", "100엔", "꿀템", "품절")),
     ("편의점·식품신상", ("편의점", "gs25", "cu", "세븐일레븐", "이마트24", "코스트코", "간식", "케이크", "와인", "위스키", "음료", "먹거리", "신상")),
-    ("취업·자격증·지원금", ("직장인", "자격증", "국비", "취업", "이직", "연말정산", "실업급여", "지원금", "소상공인", "환급", "청년", "근로", "연봉", "세금", "절세", "알바")),
+    ("취업·자격증·지원금", ("직장인", "자격증", "국비", "취업", "이직", "연말정산", "실업급여", "지원금", "소상공인", "환급", "청년", "근로", "연봉", "세금", "절세", "알바", "월세", "k패스", "청약", "부업", "창업")),
     ("뷰티·헬스", ("올리브영", "뷰티", "화장품", "스킨케어", "영양제", "건기식", "건강", "운동", "홈트")),
     ("IT·AI실무", ("ai", "인공지능", "제미나이", "챗gpt", "노트북", "스마트폰", "이어폰", "가전", "청소기", "키보드", "배터리", "전기차", "보안", "페이코", "생산성", "앱")),
-    ("경제·핫이슈", ("비트코인", "코인", "주식", "금융", "경제", "부동산", "환율", "금리", "할인", "특가", "가성비")),
+    ("경제·핫이슈", ("비트코인", "코인", "주식", "금융", "경제", "부동산", "환율", "금리", "할인", "특가", "가성비", "공과금")),
 ]
+
+# 카테고리별 기본 영어 이미지 검색어 & 맞춤형 SVG 그라데이션 팔레트
+CATEGORY_VISUALS: dict[str, dict[str, str]] = {
+    "다이소·생활꿀템": {
+        "query": "minimalist home organization lifestyle",
+        "c1": "#0ea5e9",
+        "c2": "#2563eb",
+        "icon": "🛍️",
+    },
+    "편의점·식품신상": {
+        "query": "coffee dessert snack cafe table",
+        "c1": "#f97316",
+        "c2": "#e11d48",
+        "icon": "🍱",
+    },
+    "취업·자격증·지원금": {
+        "query": "modern office desk laptop finance notebook",
+        "c1": "#10b981",
+        "c2": "#0f766e",
+        "icon": "💼",
+    },
+    "뷰티·헬스": {
+        "query": "skincare cosmetics minimal wellness",
+        "c1": "#ec4899",
+        "c2": "#8b5cf6",
+        "icon": "✨",
+    },
+    "IT·AI실무": {
+        "query": "laptop workspace technology productivity",
+        "c1": "#6366f1",
+        "c2": "#1d4ed8",
+        "icon": "🤖",
+    },
+    "경제·핫이슈": {
+        "query": "finance chart business newspaper desk",
+        "c1": "#f59e0b",
+        "c2": "#b45309",
+        "icon": "📈",
+    },
+    "실시간·이슈": {
+        "query": "breaking news modern city lifestyle",
+        "c1": "#334155",
+        "c2": "#0f172a",
+        "icon": "🔥",
+    },
+}
 
 
 def classify_category(title: str, meta_description: str, tags: list[str]) -> str:
@@ -131,10 +188,14 @@ class GeneratedPost:
     source_title: str
     source_link: str
     created_at: str
+    image_query: str = ""
+    image_url: str = ""
+    image_alt: str = ""
+    image_credit: str = ""
 
 
 # =============================================================================
-# 2. SQLite 중복 발행 방지 저장소
+# 2. SQLite 중복 발행 방지 저장소 (기존 DB 자동 마이그레이션 지원)
 # =============================================================================
 class HistoryDB:
     def __init__(self, db_path: Path) -> None:
@@ -152,10 +213,25 @@ class HistoryDB:
                     title TEXT NOT NULL,
                     meta_description TEXT NOT NULL,
                     tags_json TEXT NOT NULL,
-                    created_at TEXT NOT NULL
+                    created_at TEXT NOT NULL,
+                    image_url TEXT NOT NULL DEFAULT '',
+                    image_alt TEXT NOT NULL DEFAULT '',
+                    image_credit TEXT NOT NULL DEFAULT '',
+                    read_minutes INTEGER NOT NULL DEFAULT 3
                 )
                 """
             )
+            existing_cols = {
+                row[1] for row in conn.execute("PRAGMA table_info(published_posts)").fetchall()
+            }
+            for col_name, col_def in [
+                ("image_url", "TEXT NOT NULL DEFAULT ''"),
+                ("image_alt", "TEXT NOT NULL DEFAULT ''"),
+                ("image_credit", "TEXT NOT NULL DEFAULT ''"),
+                ("read_minutes", "INTEGER NOT NULL DEFAULT 3"),
+            ]:
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE published_posts ADD COLUMN {col_name} {col_def}")
             conn.commit()
 
     def is_published(self, source_link: str) -> bool:
@@ -166,13 +242,14 @@ class HistoryDB:
             ).fetchone()
             return row is not None
 
-    def save_post(self, post: GeneratedPost) -> None:
+    def save_post(self, post: GeneratedPost, read_minutes: int = 3) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO published_posts
-                (source_link, slug, title, meta_description, tags_json, created_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (source_link, slug, title, meta_description, tags_json, created_at,
+                 image_url, image_alt, image_credit, read_minutes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     post.source_link,
@@ -181,6 +258,10 @@ class HistoryDB:
                     post.meta_description,
                     json.dumps(post.tags, ensure_ascii=False),
                     post.created_at,
+                    post.image_url,
+                    post.image_alt,
+                    post.image_credit,
+                    read_minutes,
                 ),
             )
             conn.commit()
@@ -190,7 +271,8 @@ class HistoryDB:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 """
-                SELECT slug, title, meta_description, tags_json, created_at
+                SELECT slug, title, meta_description, tags_json, created_at,
+                       image_url, image_alt, image_credit, read_minutes
                 FROM published_posts
                 ORDER BY created_at DESC
                 LIMIT ?
@@ -208,13 +290,17 @@ class HistoryDB:
                         "tags": tags,
                         "category": classify_category(r["title"], r["meta_description"], tags),
                         "created_at": r["created_at"],
+                        "image_url": r["image_url"] or "",
+                        "image_alt": r["image_alt"] or r["title"],
+                        "image_credit": r["image_credit"] or "",
+                        "read_minutes": r["read_minutes"] or 3,
                     }
                 )
             return result
 
 
 # =============================================================================
-# 3. 멀티 RSS 라운드 로빈 수집기 (429 방지 딜레이 포함)
+# 3. 멀티 RSS 라운드 로빈 수집기 (429 방지 1.5초 딜레이 + 피드당 8건 수집)
 # =============================================================================
 def strip_html_tags(raw: str) -> str:
     clean = re.sub(r"<[^>]+>", " ", raw or "")
@@ -222,7 +308,7 @@ def strip_html_tags(raw: str) -> str:
     return re.sub(r"\s+", " ", clean).strip()
 
 
-def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 6) -> list[NewsItem]:
+def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 8) -> list[NewsItem]:
     per_feed_lists: list[list[NewsItem]] = []
     for idx, url in enumerate(feed_urls):
         if idx > 0:
@@ -297,7 +383,192 @@ def get_demo_items() -> list[NewsItem]:
 
 
 # =============================================================================
-# 4. AI 심층 SEO 콘텐츠 생성기 (503/429 자동 재시도 포함)
+# 4. 저작권 안전 자동 이미지 수집기 + 맞춤형 매거진 SVG 썸네일 생성기
+# =============================================================================
+def generate_svg_thumbnail(
+    images_dir: Path,
+    slug: str,
+    title: str,
+    category: str,
+    tags: list[str],
+    site_name: str,
+) -> str:
+    """외부 이미지 로딩 실패 시에도 100% 선명하게 보이는 맞춤형 SVG 대표 이미지 생성"""
+    images_dir.mkdir(parents=True, exist_ok=True)
+    visual = CATEGORY_VISUALS.get(category, CATEGORY_VISUALS["실시간·이슈"])
+    c1 = visual["c1"]
+    c2 = visual["c2"]
+    icon = visual["icon"]
+
+    wrapped_lines = textwrap.wrap(title.strip(), width=21)[:3]
+    if not wrapped_lines:
+        wrapped_lines = [site_name]
+    if len(title.strip()) > 63 and wrapped_lines:
+        wrapped_lines[-1] = wrapped_lines[-1][:19] + "…"
+
+    title_tspans = []
+    start_y = 245 if len(wrapped_lines) <= 2 else 218
+    for idx, line in enumerate(wrapped_lines):
+        y = start_y + idx * 62
+        title_tspans.append(
+            f'<text x="72" y="{y}" fill="#ffffff" font-size="44" font-weight="800" '
+            f'font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">{html.escape(line)}</text>'
+        )
+
+    tag_text = "  ".join(f"#{t}" for t in tags[:3] if t.strip())
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="{c1}"/>
+      <stop offset="100%" stop-color="{c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#bg)"/>
+  <circle cx="1070" cy="110" r="210" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="980" cy="540" r="160" fill="#ffffff" fill-opacity="0.06"/>
+  <rect x="72" y="76" width="280" height="52" rx="26" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="100" y="111" fill="#ffffff" font-size="24" font-weight="700"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">{html.escape(icon + " " + category)}</text>
+  {"".join(title_tspans)}
+  <text x="72" y="485" fill="#e2e8f0" font-size="24" font-weight="500"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">{html.escape(tag_text)}</text>
+  <line x1="72" y1="528" x2="1128" y2="528" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="72" y="572" fill="#f8fafc" font-size="22" font-weight="600"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">{html.escape(site_name)}</text>
+</svg>
+"""
+    svg_path = images_dir / f"{slug}.svg"
+    svg_path.write_text(svg, encoding="utf-8")
+    return f"images/{slug}.svg"
+
+
+def _fetch_pexels_image(query: str, api_key: str) -> tuple[str, str]:
+    endpoint = (
+        "https://api.pexels.com/v1/search?"
+        + urllib.parse.urlencode({"query": query, "per_page": 5, "orientation": "landscape"})
+    )
+    req = urllib.request.Request(
+        endpoint,
+        headers={"Authorization": api_key, "User-Agent": USER_AGENT},
+    )
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    photos = data.get("photos") or []
+    for photo in photos:
+        src = (photo.get("src") or {}).get("large") or (photo.get("src") or {}).get("medium")
+        if src:
+            photographer = photo.get("photographer") or "Pexels"
+            return src, f"Photo by {photographer} on Pexels (무료 라이선스)"
+    return "", ""
+
+
+def _fetch_pixabay_image(query: str, api_key: str) -> tuple[str, str]:
+    endpoint = (
+        "https://pixabay.com/api/?"
+        + urllib.parse.urlencode(
+            {
+                "key": api_key,
+                "q": query,
+                "image_type": "photo",
+                "orientation": "horizontal",
+                "safesearch": "true",
+                "per_page": 5,
+            }
+        )
+    )
+    req = urllib.request.Request(endpoint, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    hits = data.get("hits") or []
+    for hit in hits:
+        src = hit.get("webformatURL") or hit.get("largeImageURL")
+        if src:
+            user = hit.get("user") or "Pixabay"
+            return src, f"Image by {user} via Pixabay (무료 라이선스)"
+    return "", ""
+
+
+def _fetch_openverse_cc0_image(query: str) -> tuple[str, str]:
+    """API 키 없이 CC0 / Public Domain 무료 실사 사진 검색"""
+    endpoint = (
+        "https://api.openverse.org/v1/images/?"
+        + urllib.parse.urlencode(
+            {
+                "q": query,
+                "license": "cc0,pdm",
+                "aspect_ratio": "wide",
+                "page_size": 5,
+            }
+        )
+    )
+    req = urllib.request.Request(endpoint, headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    results = data.get("results") or []
+    for item in results:
+        img_url = item.get("url") or item.get("thumbnail") or ""
+        if img_url.startswith("https://") and not img_url.lower().endswith(".svg"):
+            creator = item.get("creator") or "Openverse"
+            lic = (item.get("license") or "CC0").upper()
+            return img_url, f"Photo by {creator} ({lic} / Openverse)"
+    return "", ""
+
+
+def collect_post_image(
+    post: GeneratedPost,
+    images_dir: Path,
+    site_name: str,
+    pexels_key: str = "",
+    pixabay_key: str = "",
+    allow_remote: bool = True,
+) -> tuple[str, str, str]:
+    category = classify_category(post.title, post.meta_description, post.tags)
+    local_svg_rel = generate_svg_thumbnail(
+        images_dir=images_dir,
+        slug=post.slug,
+        title=post.title,
+        category=category,
+        tags=post.tags,
+        site_name=site_name,
+    )
+
+    visual = CATEGORY_VISUALS.get(category, CATEGORY_VISUALS["실시간·이슈"])
+    raw_query = (post.image_query or "").strip()
+    ascii_query = re.sub(r"[^a-zA-Z0-9\s]+", " ", raw_query).strip()
+    search_query = ascii_query if len(ascii_query) >= 3 else visual["query"]
+
+    if allow_remote:
+        if pexels_key:
+            try:
+                url, credit = _fetch_pexels_image(search_query, pexels_key)
+                if url:
+                    print(f"[이미지 수집] Pexels 실사 적용 ({search_query})")
+                    return url, post.title, credit
+            except Exception as exc:
+                print(f"[안내] Pexels 이미지 조회 건너뜀: {exc}", file=sys.stderr)
+
+        if pixabay_key:
+            try:
+                url, credit = _fetch_pixabay_image(search_query, pixabay_key)
+                if url:
+                    print(f"[이미지 수집] Pixabay 실사 적용 ({search_query})")
+                    return url, post.title, credit
+            except Exception as exc:
+                print(f"[안내] Pixabay 이미지 조회 건너뜀: {exc}", file=sys.stderr)
+
+        try:
+            url, credit = _fetch_openverse_cc0_image(search_query)
+            if url:
+                print(f"[이미지 수집] Openverse CC0 실사 적용 ({search_query})")
+                return url, post.title, credit
+        except Exception as exc:
+            print(f"[안내] Openverse 이미지 조회 건너뜀 (자체 SVG 사용): {exc}", file=sys.stderr)
+
+    return local_svg_rel, post.title, f"{site_name} 자체 제작 요약 카드"
+
+
+# =============================================================================
+# 5. AI 심층 SEO 콘텐츠 생성기 (2,400~3,000자 이상 심층 가이드)
 # =============================================================================
 def make_slug(text: str) -> str:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -329,7 +600,7 @@ def _call_gemini_model(prompt: str, api_key: str, model: str) -> str:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=50) as resp:
+        with urllib.request.urlopen(req, timeout=60) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return data["candidates"][0]["content"]["parts"][0]["text"].strip()
     except urllib.error.HTTPError as err:
@@ -343,10 +614,10 @@ def _call_gemini_model(prompt: str, api_key: str, model: str) -> str:
 
 def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> GeneratedPost:
     prompt = f"""
-당신은 대한민국 상위 1% 정보·생활·실무 전문 파워블로거이자 SEO 에디터입니다.
-아래 최신 이슈를 바탕으로, 방문자가 끝까지 정독하고 북마크할 만한 깊이 있는 실전 가이드를 작성하세요.
-원문을 그대로 베끼지 말고, 비전문직·직장인·일반 소비자 누구나 바로 써먹을 수 있도록
-핵심 배경, 상황별 비교표(<table>), 실전 활용 팁, 주의사항, 자주 묻는 질문(FAQ)을 풍부하게 구성하세요.
+당신은 대한민국 상위 1% 정보·생활·실무 전문 파워블로거이자 구글/네이버 SEO 전문 에디터입니다.
+아래 최신 이슈를 바탕으로, 검색 유입 방문자가 끝까지 정독하고 북마크할 만한 **깊이 있고 풍부한 심층 실전 가이드**를 작성하세요.
+원문을 그대로 베끼지 말고, 비전문직·직장인·자영업자·일반 소비자 누구나 바로 따라 할 수 있도록
+구체적인 배경 설명, 상황별 비교표(<table>), 단계별 실행 방법(1단계~3단계), 실수하기 쉬운 주의사항, 자주 묻는 질문(FAQ 4개 이상)을 알차게 구성하세요.
 
 [참고 이슈]
 - 제목: {item.title}
@@ -355,11 +626,12 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
 반드시 아래 JSON 형식으로만 응답하세요 (코드블록 없이 순수 JSON):
 {{
   "title": "검색 클릭을 부르는 자연스러운 한국어 SEO 제목 (45자 이내)",
-  "meta_description": "핵심 이득이 드러나는 검색 결과 요약문 (115자 이내)",
-  "tags": ["핵심태그1", "핵심태그2", "핵심태그3", "핵심태그4"],
+  "meta_description": "핵심 이득과 대상이 드러나는 검색 결과 요약문 (120자 이내)",
+  "image_query": "이 글의 주제에 잘 어울리는 무료 스톡 사진 검색용 영어 키워드 2~3단어 (예: minimalist desk laptop, shopping basket store, finance calculator notebook)",
+  "tags": ["핵심태그1", "핵심태그2", "핵심태그3", "핵심태그4", "핵심태그5"],
   "tldr": ["핵심 요약 1줄", "핵심 요약 2줄", "핵심 요약 3줄"],
-  "body_html": "<h2>소제목</h2><p>...</p><table><thead><tr><th>구분</th><th>핵심 내용</th></tr></thead><tbody>...</tbody></table> 형식의 풍성한 HTML (h2 4개, 깔끔한 비교표 1개, 구체적 예시와 FAQ 포함, 1400~1900자)",
-  "checklist": ["독자가 바로 실행할 수 있는 체크 항목 1", "체크 항목 2", "체크 항목 3", "체크 항목 4"],
+  "body_html": "<h2>소제목</h2><p>...</p><table><thead><tr><th>구분</th><th>핵심 내용</th><th>추천 대상</th></tr></thead><tbody>...</tbody></table> 형식의 매우 풍성한 HTML (h2 소제목 5개, 비교표 1개 이상, 단계별 번호 목록, 구체적 수치·예시와 FAQ 4개 포함, 총 2400~3000자 분량)",
+  "checklist": ["독자가 바로 실행할 수 있는 체크 항목 1", "체크 항목 2", "체크 항목 3", "체크 항목 4", "체크 항목 5"],
   "telegram_summary": "텔레그램 채널용 3줄 핵심 요약 (이모지 적절히 포함)"
 }}
 """.strip()
@@ -402,7 +674,7 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
     return GeneratedPost(
         slug=make_slug(parsed.get("title", item.title)),
         title=parsed["title"],
-        meta_description=parsed.get("meta_description", item.summary[:115]),
+        meta_description=parsed.get("meta_description", item.summary[:120]),
         tags=parsed.get("tags", ["트렌드", "생활꿀팁"])[:5],
         tldr=parsed.get("tldr", [])[:3],
         body_html=parsed["body_html"],
@@ -411,6 +683,7 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
         source_title=item.title,
         source_link=item.link,
         created_at=now_iso,
+        image_query=parsed.get("image_query", ""),
     )
 
 
@@ -430,24 +703,26 @@ def generate_fallback_post(item: NewsItem) -> GeneratedPost:
         <tr><td>실속형·효율</td><td>할인·지원 혜택과 대체 옵션을 함께 비교</td><td>직장인·자영업자·알뜰 소비자</td></tr>
       </tbody>
     </table>
-    <h2>3. 바로 써먹는 실전 팁</h2>
-    <ul>
-      <li>공식 안내 페이지나 최신 공고를 기준으로 마감 기한과 조건을 먼저 확인하세요.</li>
+    <h2>3. 단계별 바로 따라 하기</h2>
+    <ol>
+      <li>공식 안내 페이지나 최신 공고를 기준으로 마감 기한과 신청 조건을 먼저 확인하세요.</li>
       <li>비슷한 대안 상품·제도가 있다면 가격과 유지 조건을 최소 2곳 이상 비교하는 것이 안전합니다.</li>
-      <li>자주 확인해야 하는 정보는 상단 찜하기 버튼으로 저장해 두면 편합니다.</li>
-    </ul>
-    <h2>4. 자주 묻는 질문 (FAQ)</h2>
+      <li>자주 확인해야 하는 정보는 상단 찜하기 버튼으로 저장해 두면 다음 방문 때 바로 열어볼 수 있습니다.</li>
+    </ol>
+    <h2>4. 놓치기 쉬운 주의사항</h2>
+    <p>신청 기간이 임박하면 접속 지연이나 조기 품절이 발생하는 경우가 많으므로, 여유 있게 사전 확인을 마치는 편이 좋습니다.</p>
+    <h2>5. 자주 묻는 질문 (FAQ)</h2>
     <p><strong>Q. 비전문가도 바로 따라 할 수 있나요?</strong><br>네, 아래 체크리스트 순서대로 하나씩 확인하시면 복잡한 절차 없이 쉽게 적용할 수 있습니다.</p>
     """.strip()
 
     return GeneratedPost(
         slug=make_slug(item.title),
         title=f"[실전 정리] {item.title}",
-        meta_description=(item.summary or item.title)[:115],
+        meta_description=(item.summary or item.title)[:120],
         tags=["생활꿀팁", "가성비", "실전정리"],
         tldr=[
             safe_summary[:90],
-            "초보자·직장인 모두 바로 적용할 수 있는 핵심 비교표와 체크리스트 정리",
+            "초보자·직장인 모두 바로 적용할 수 있는 핵심 비교표와 단계별 가이드 정리",
             "구매·신청 전 꼭 확인해야 할 주의사항과 FAQ 포함",
         ],
         body_html=body_html,
@@ -460,11 +735,12 @@ def generate_fallback_post(item: NewsItem) -> GeneratedPost:
         source_title=item.title,
         source_link=item.link,
         created_at=now_iso,
+        image_query="",
     )
 
 
 # =============================================================================
-# 5. 수익화 블록 + 다크모드 + 체류시간 극대화 UI
+# 6. 수익화 블록 + SEO JSON-LD + 10개 단위 페이지네이션 + 편의 UX
 # =============================================================================
 def build_adsense_block(client_id: str, slot_id: str) -> str:
     if not client_id:
@@ -587,24 +863,35 @@ THEME_INIT_JS = """
 THEME_TOGGLE_JS = """
 (function() {
   var btn = document.getElementById('themeToggle');
-  if (!btn) return;
-  function sync() {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
-    btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
-  }
-  btn.addEventListener('click', function() {
-    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) {
-      document.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+  if (btn) {
+    function sync() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+      btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
     }
+    btn.addEventListener('click', function() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+      }
+      sync();
+    });
     sync();
-  });
-  sync();
+  }
+
+  var topBtn = document.getElementById('scrollTopBtn');
+  if (topBtn) {
+    window.addEventListener('scroll', function() {
+      topBtn.classList.toggle('show', window.scrollY > 360);
+    });
+    topBtn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 })();
 """.strip()
 
@@ -637,7 +924,7 @@ html { scroll-behavior:smooth; }
 body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .2s,color .2s; }
 .progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
 header { background:var(--header-bg); color:#fff; padding:20px 16px 0; border-bottom:1px solid rgba(255,255,255,.08); }
-.wrap { max-width:840px; margin:0 auto; padding:0 16px; }
+.wrap { max-width:860px; margin:0 auto; padding:0 16px; }
 header .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:16px; }
 header .header-actions { display:flex; align-items:center; gap:8px; }
 header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
@@ -649,8 +936,25 @@ header .home-pill:hover, .theme-btn:hover { background:rgba(255,255,255,.24); }
 .cat-tab:hover { background:rgba(255,255,255,.2); color:#fff; }
 .cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
 .cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
-main { padding:24px 0 60px; }
-article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+main { padding:24px 0 64px; }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box, .featured-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+.post-card { transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.post-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); border-color:var(--accent); }
+.post-card-grid { display:grid; grid-template-columns:215px 1fr; gap:18px; align-items:start; }
+.card-thumb-link { display:block; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--card-alt); aspect-ratio:16/10; }
+.card-thumb { width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s ease; }
+.card-thumb-link:hover .card-thumb { transform:scale(1.03); }
+@media (max-width: 640px) { .post-card-grid { grid-template-columns:1fr; gap:12px; } }
+.post-hero { margin:16px 0 18px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:var(--card-alt); }
+.post-hero img { width:100%; max-height:420px; object-fit:cover; display:block; }
+.post-hero figcaption { padding:8px 12px; font-size:.78rem; color:var(--muted); background:var(--card-alt); border-top:1px solid var(--border); }
+.featured-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.featured-title { font-size:.92rem; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.featured-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.featured-item { display:block; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 13px; text-decoration:none; color:var(--text); transition:.15s; }
+.featured-item:hover { border-color:var(--accent); color:var(--accent); }
+.featured-item small { display:block; font-size:.74rem; color:var(--accent); font-weight:700; margin-bottom:4px; }
+.featured-item span { font-size:.88rem; font-weight:600; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .search-panel { padding:16px 20px; }
 .search-row { display:flex; gap:8px; align-items:center; }
 .search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid var(--input-border); border-radius:10px; outline:none; background:var(--input-bg); color:var(--text); }
@@ -685,10 +989,13 @@ article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .re
 .curation-list a { color:var(--text); text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed var(--border); opacity:.9; }
 .curation-list li:last-child a { border-bottom:none; }
 .curation-list a:hover { color:var(--accent); opacity:1; }
-.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
 .cat-badge { display:inline-block; background:var(--cat-bg); color:var(--cat-text); font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
 .bookmark-btn { border:1px solid var(--input-border); background:var(--card); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
 .bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
+.font-controls { display:inline-flex; gap:6px; align-items:center; }
+.font-btn { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:8px; padding:4px 10px; font-size:.8rem; font-weight:600; cursor:pointer; }
+.font-btn:hover { border-color:var(--accent); color:var(--accent); }
 .tldr-box { background:var(--tldr-bg); border:1px solid var(--tldr-border); border-radius:12px; padding:16px 18px; margin:18px 0; }
 .tldr-title { font-weight:700; color:var(--tldr-title); font-size:.94rem; margin-bottom:6px; }
 .tldr-box ul { margin:0; padding-left:18px; }
@@ -697,8 +1004,9 @@ article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .re
 .toc-box ol { margin:0; padding-left:20px; }
 .toc-box a { color:var(--text); text-decoration:none; font-size:.9rem; opacity:.9; }
 .toc-box a:hover { color:var(--accent); text-decoration:underline; opacity:1; }
-.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); }
-.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
+.content { font-size:var(--post-font-size, 1rem); }
+.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); display:block; overflow-x:auto; }
+.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); white-space:nowrap; }
 .content td { padding:10px 12px; border-bottom:1px solid var(--border); }
 .check-box { background:var(--chk-bg); border:1px solid var(--chk-border); border-radius:12px; padding:16px 18px; margin:24px 0; }
 .check-title { font-weight:700; color:var(--chk-title); font-size:.96rem; margin-bottom:10px; }
@@ -706,14 +1014,29 @@ article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .re
 .check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
 .check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
 .check-list label.done span { text-decoration:line-through; color:var(--muted); }
-.load-more-wrap { text-align:center; margin:14px 0 24px; }
-.load-more-btn { background:var(--accent); color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
-.load-more-btn.show { display:inline-block; }
+.share-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:20px 0 0; padding:14px 16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; }
+.share-btn { background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:.88rem; font-weight:700; cursor:pointer; transition:.15s; }
+.share-btn:hover { background:var(--accent-hover); }
+.post-nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:18px; }
+.post-nav a { display:block; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; text-decoration:none; color:var(--text); transition:.15s; }
+.post-nav a:hover { border-color:var(--accent); color:var(--accent); }
+.post-nav small { display:block; font-size:.76rem; color:var(--muted); margin-bottom:4px; }
+.post-nav strong { font-size:.92rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pagination-bar { display:none; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; margin:20px 0 26px; }
+.pagination-bar.show { display:flex; }
+.page-btn { min-width:38px; height:38px; padding:0 12px; border:1px solid var(--input-border); background:var(--card); color:var(--text); border-radius:9px; font-size:.9rem; font-weight:600; cursor:pointer; transition:.15s; }
+.page-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+.page-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+.page-btn:disabled { opacity:.42; cursor:not-allowed; }
+.page-ellipsis { color:var(--muted); padding:0 4px; font-size:.9rem; }
+.scroll-top-btn { position:fixed; right:20px; bottom:24px; width:44px; height:44px; border-radius:999px; background:var(--accent); color:#fff; border:none; font-size:1.1rem; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,.35); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:990; }
+.scroll-top-btn.show { opacity:1; pointer-events:auto; }
+.scroll-top-btn:hover { transform:translateY(-2px); background:var(--accent-hover); }
 h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
 h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
-.post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.2rem; }
-.meta { color:var(--muted); font-size:.88rem; margin-bottom:10px; }
-.tags { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0; }
+.post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.16rem; line-height:1.4; }
+.meta { color:var(--muted); font-size:.84rem; margin-bottom:8px; }
+.tags { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
 .tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
 .ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
@@ -723,7 +1046,7 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:var(--accent-hover); }
 .ftc-note { margin-top:12px; font-size:.78rem; color:var(--muted); }
-.source-box { margin-top:26px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+.source-box { margin-top:24px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
 .source-box a { color:var(--accent); }
 .related-box h3 { margin:0 0 12px; font-size:1.05rem; }
 .related-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
@@ -769,6 +1092,48 @@ POST_INTERACTIVE_JS = """
       try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch {}
     });
   });
+
+  let fontScale = 1.0;
+  try {
+    const savedScale = parseFloat(localStorage.getItem('auto_blog_font_scale_v1') || '1');
+    if (savedScale >= 0.85 && savedScale <= 1.35) fontScale = savedScale;
+  } catch {}
+  function applyFontScale() {
+    document.documentElement.style.setProperty('--post-font-size', fontScale.toFixed(2) + 'rem');
+    try { localStorage.setItem('auto_blog_font_scale_v1', fontScale.toFixed(2)); } catch {}
+  }
+  applyFontScale();
+  document.getElementById('fontDownBtn')?.addEventListener('click', () => {
+    fontScale = Math.max(0.85, fontScale - 0.08);
+    applyFontScale();
+  });
+  document.getElementById('fontUpBtn')?.addEventListener('click', () => {
+    fontScale = Math.min(1.32, fontScale + 0.08);
+    applyFontScale();
+  });
+
+  const shareBtn = document.getElementById('shareCopyBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const tmp = document.createElement('input');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        shareBtn.textContent = '✅ 주소 복사 완료!';
+        setTimeout(() => { shareBtn.textContent = '🔗 이 글 주소 복사하기'; }, 2000);
+      } catch {
+        shareBtn.textContent = '주소창 링크를 복사해 주세요';
+      }
+    });
+  }
 })();
 """.strip()
 
@@ -791,9 +1156,40 @@ def build_related_posts_html(recent_posts: list[dict[str, Any]], current_slug: s
     """.strip()
 
 
+def build_prev_next_html(recent_posts: list[dict[str, Any]], current_slug: str) -> str:
+    others = [p for p in recent_posts if p["slug"] != current_slug]
+    if not others:
+        return ""
+    prev_post = others[0]
+    next_post = others[1] if len(others) > 1 else None
+    blocks = [
+        f'<a href="{html.escape(prev_post["slug"])}.html">'
+        f'<small>⬅️ 바로 이전 실전 글</small>'
+        f'<strong>{html.escape(prev_post["title"])}</strong></a>'
+    ]
+    if next_post:
+        blocks.append(
+            f'<a href="{html.escape(next_post["slug"])}.html">'
+            f'<small>➡️ 추천 이어보기</small>'
+            f'<strong>{html.escape(next_post["title"])}</strong></a>'
+        )
+    return f'<nav class="post-nav" aria-label="이전 글 및 추천 글">{"".join(blocks)}</nav>'
+
+
+def resolve_img_src(image_url: str, slug: str, from_posts_dir: bool) -> tuple[str, str]:
+    fallback_rel = f"../images/{slug}.svg" if from_posts_dir else f"images/{slug}.svg"
+    if not image_url:
+        return fallback_rel, fallback_rel
+    if image_url.startswith(("http://", "https://")):
+        return image_url, fallback_rel
+    rel = f"../{image_url}" if from_posts_dir else image_url
+    return rel, fallback_rel
+
+
 def render_post_html(
     post: GeneratedPost,
     site_name: str,
+    site_url: str,
     adsense_client: str,
     adsense_slot: str,
     affiliate_link: str,
@@ -810,6 +1206,46 @@ def render_post_html(
     category = classify_category(post.title, post.meta_description, post.tags)
     tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in post.tags)
     read_min = estimate_reading_minutes(post.body_html)
+
+    img_src, fallback_src = resolve_img_src(post.image_url, post.slug, from_posts_dir=True)
+    site_url_clean = site_url.rstrip("/")
+    canonical_url = f"{site_url_clean}/posts/{post.slug}.html"
+    og_image_url = (
+        post.image_url
+        if post.image_url.startswith(("http://", "https://"))
+        else f"{site_url_clean}/images/{post.slug}.svg"
+    )
+
+    json_ld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": post.title,
+            "description": post.meta_description,
+            "image": [og_image_url],
+            "datePublished": post.created_at,
+            "dateModified": post.created_at,
+            "author": {"@type": "Organization", "name": site_name},
+            "publisher": {"@type": "Organization", "name": site_name},
+            "mainEntityOfPage": {"@type": "WebPage", "@id": canonical_url},
+        },
+        ensure_ascii=False,
+    )
+
+    credit_html = (
+        f"<figcaption>{html.escape(post.image_credit)}</figcaption>"
+        if post.image_credit
+        else ""
+    )
+    hero_html = f"""
+    <figure class="post-hero">
+      <img src="{html.escape(img_src, quote=True)}"
+           alt="{html.escape(post.image_alt or post.title, quote=True)}"
+           loading="eager"
+           onerror="this.onerror=null;this.src='{html.escape(fallback_src, quote=True)}';">
+      {credit_html}
+    </figure>
+    """.strip()
 
     tldr_html = ""
     if post.tldr:
@@ -838,6 +1274,7 @@ def render_post_html(
         affiliate_title,
         show_ftc=not bool(dynamic_banner),
     )
+    prev_next_html = build_prev_next_html(recent_posts or [], post.slug)
     related_html = build_related_posts_html(recent_posts or [], post.slug)
 
     return f"""<!doctype html>
@@ -847,6 +1284,14 @@ def render_post_html(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(post.title)} | {html.escape(site_name)}</title>
   <meta name="description" content="{html.escape(post.meta_description)}">
+  <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{html.escape(post.title)}">
+  <meta property="og:description" content="{html.escape(post.meta_description)}">
+  <meta property="og:url" content="{html.escape(canonical_url, quote=True)}">
+  <meta property="og:image" content="{html.escape(og_image_url, quote=True)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{json_ld}</script>
   <script>{THEME_INIT_JS}</script>
   <style>{BASE_CSS}</style>
   {adsense_head}
@@ -857,7 +1302,7 @@ def render_post_html(
     <div class="wrap header-row">
       <a href="../index.html">{html.escape(site_name)}</a>
       <div class="header-actions">
-        <a class="home-pill" href="../index.html">🔍 전체 검색</a>
+        <a class="home-pill" href="../index.html">🔍 전체 목록</a>
         <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
       </div>
     </div>
@@ -866,23 +1311,34 @@ def render_post_html(
     <article id="postMeta" data-slug="{html.escape(post.slug, quote=True)}" data-title="{html.escape(post.title, quote=True)}">
       <div class="card-top">
         <span class="cat-badge">{html.escape(category)}</span>
+        <div class="font-controls" aria-label="글자 크기 조절">
+          <button id="fontDownBtn" class="font-btn" type="button">가-</button>
+          <button id="fontUpBtn" class="font-btn" type="button">가+</button>
+        </div>
       </div>
       <h1>{html.escape(post.title)}</h1>
       <div class="meta">발행일: {html.escape(post.created_at[:10])} · ⏱ 약 {read_min}분 소요</div>
       <div class="tags">{tags_html}</div>
+      {hero_html}
       {tldr_html}
       {toc_html}
       {top_ad}
       <div class="content">{body_with_ids}</div>
       {checklist_html}
+      <div class="share-bar">
+        <span style="font-size:.88rem;color:var(--muted);">도움이 되셨다면 지인에게 공유해 보세요!</span>
+        <button id="shareCopyBtn" class="share-btn" type="button">🔗 이 글 주소 복사하기</button>
+      </div>
       {dynamic_banner}
       {aff_card}
       <div class="source-box">
         참고 원문: <a href="{html.escape(post.source_link, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(post.source_title)}</a>
       </div>
     </article>
+    {prev_next_html}
     {related_html}
   </main>
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
   <footer>© {dt.datetime.now().year} {html.escape(site_name)} · Automated Knowledge &amp; Deals Hub</footer>
   <script>{THEME_TOGGLE_JS}</script>
   <script>{POST_INTERACTIVE_JS}</script>
@@ -895,13 +1351,14 @@ INDEX_SEARCH_JS = """
 (function() {
   const STORAGE_KEY = 'auto_blog_bookmarks_v1';
   const RECENT_KEY = 'auto_blog_recent_v1';
-  const PAGE_SIZE = 12;
+  const PAGE_SIZE = 10;
 
   const input = document.getElementById('searchInput');
   const clearBtn = document.getElementById('clearBtn');
   const statusEl = document.getElementById('searchStatus');
   const emptyEl = document.getElementById('emptyState');
-  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  const paginationEl = document.getElementById('paginationBar');
+  const postListEl = document.getElementById('postList');
   const cards = Array.from(document.querySelectorAll('.post-card'));
   const chips = Array.from(document.querySelectorAll('.chip'));
   const catTabs = Array.from(document.querySelectorAll('.cat-tab'));
@@ -909,7 +1366,7 @@ INDEX_SEARCH_JS = """
 
   let activeCat = '';
   let activeTag = '';
-  let visibleLimit = PAGE_SIZE;
+  let currentPage = 1;
 
   function loadSaved() {
     try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
@@ -945,8 +1402,56 @@ INDEX_SEARCH_JS = """
     });
   }
 
+  function renderPagination(totalItems, totalPages) {
+    if (!paginationEl) return;
+    paginationEl.innerHTML = '';
+    if (totalItems <= PAGE_SIZE || totalPages <= 1) {
+      paginationEl.classList.remove('show');
+      return;
+    }
+    paginationEl.classList.add('show');
+
+    function addBtn(label, page, disabled, isActive) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'page-btn' + (isActive ? ' active' : '');
+      b.textContent = label;
+      b.disabled = disabled;
+      if (!disabled && !isActive) {
+        b.addEventListener('click', () => {
+          currentPage = page;
+          applyFilter(false);
+          postListEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+      paginationEl.appendChild(b);
+    }
+
+    addBtn('◀ 이전', Math.max(1, currentPage - 1), currentPage <= 1, false);
+
+    const pagesToShow = [];
+    for (let p = 1; p <= totalPages; p++) {
+      if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 2) {
+        pagesToShow.push(p);
+      }
+    }
+    let lastP = 0;
+    pagesToShow.forEach(p => {
+      if (lastP && p - lastP > 1) {
+        const sp = document.createElement('span');
+        sp.className = 'page-ellipsis';
+        sp.textContent = '···';
+        paginationEl.appendChild(sp);
+      }
+      addBtn(String(p), p, false, p === currentPage);
+      lastP = p;
+    });
+
+    addBtn('다음 ▶', Math.min(totalPages, currentPage + 1), currentPage >= totalPages, false);
+  }
+
   function applyFilter(resetPage) {
-    if (resetPage) visibleLimit = PAGE_SIZE;
+    if (resetPage) currentPage = 1;
     const q = (input.value || '').trim().toLowerCase();
     clearBtn.classList.toggle('show', q.length > 0 || activeTag !== '' || activeCat !== '');
 
@@ -963,19 +1468,18 @@ INDEX_SEARCH_JS = """
       card.style.display = 'none';
     });
 
-    matched.slice(0, visibleLimit).forEach(c => c.style.display = '');
-    const remaining = matched.length - visibleLimit;
-    if (loadMoreBtn) {
-      loadMoreBtn.classList.toggle('show', remaining > 0);
-      if (remaining > 0) loadMoreBtn.textContent = '이전 글 더보기 (' + remaining + '건 남음)';
-    }
+    const totalPages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    matched.slice(startIdx, startIdx + PAGE_SIZE).forEach(c => c.style.display = '');
+    renderPagination(matched.length, totalPages);
 
     if (q || activeTag || activeCat) {
       const catLabel = activeCat === '__SAVED__' ? '★ 찜한 글' : activeCat;
       const label = [catLabel, activeTag ? '#' + activeTag : '', q ? '"' + input.value.trim() + '"' : ''].filter(Boolean).join(' · ');
-      statusEl.textContent = label + ' 결과: ' + matched.length + '건 (전체 ' + cards.length + '건)';
+      statusEl.textContent = label + ' 결과: ' + matched.length + '건 (전체 ' + cards.length + '건 · ' + currentPage + '/' + totalPages + ' 페이지)';
     } else {
-      statusEl.textContent = '전체 ' + cards.length + '개의 실전 정보·꿀템 가이드가 정리되어 있습니다.';
+      statusEl.textContent = '전체 ' + cards.length + '개의 실전 정보·꿀템 가이드 (' + currentPage + ' / ' + totalPages + ' 페이지)';
     }
     emptyEl.style.display = (cards.length > 0 && matched.length === 0) ? 'block' : 'none';
   }
@@ -1019,12 +1523,6 @@ INDEX_SEARCH_JS = """
     applyFilter(true);
     input.focus();
   });
-  if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', () => {
-      visibleLimit += PAGE_SIZE;
-      applyFilter(false);
-    });
-  }
 
   function updateDiscountCalc() {
     const price = parseFloat(document.getElementById('calcPrice')?.value || '0') || 0;
@@ -1085,6 +1583,24 @@ UTILITY_TOOLS_HTML = """
 """.strip()
 
 
+def build_featured_box(posts: list[dict[str, Any]]) -> str:
+    if len(posts) < 3:
+        return ""
+    picks = posts[:3]
+    cards = "".join(
+        f'<a class="featured-item" href="posts/{html.escape(p["slug"])}.html">'
+        f'<small>{html.escape(p["category"])}</small>'
+        f'<span>{html.escape(p["title"])}</span></a>'
+        for p in picks
+    )
+    return f"""
+    <section class="featured-box" aria-label="오늘의 추천 가이드">
+      <div class="featured-title">🔥 지금 가장 많이 찾는 최신 가이드</div>
+      <div class="featured-grid">{cards}</div>
+    </section>
+    """.strip()
+
+
 def rebuild_site_indexes(
     site_dir: Path,
     posts: list[dict[str, Any]],
@@ -1094,6 +1610,8 @@ def rebuild_site_indexes(
     curated_items: list[NewsItem] | None = None,
 ) -> None:
     site_url_clean = site_url.rstrip("/")
+    images_dir = site_dir / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
 
     cat_counter: collections.Counter[str] = collections.Counter(p["category"] for p in posts)
     ordered_cats = [name for name, _ in CATEGORY_RULES if cat_counter.get(name, 0) > 0]
@@ -1127,26 +1645,56 @@ def rebuild_site_indexes(
 
     cards = []
     for p in posts:
+        svg_path = images_dir / f"{p['slug']}.svg"
+        if not svg_path.exists():
+            generate_svg_thumbnail(
+                images_dir=images_dir,
+                slug=p["slug"],
+                title=p["title"],
+                category=p["category"],
+                tags=p["tags"],
+                site_name=site_name,
+            )
+
+        thumb_src, thumb_fallback = resolve_img_src(p.get("image_url", ""), p["slug"], from_posts_dir=False)
         tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p["tags"])
         search_blob = f"{p['category']} {p['title']} {p['meta_description']} {' '.join(p['tags'])}".lower()
         tags_attr = "|".join(t.strip() for t in p["tags"] if t.strip())
+        read_min = p.get("read_minutes") or 3
         cards.append(
             f"""
             <section class="post-card" data-slug="{html.escape(p['slug'], quote=True)}" data-category="{html.escape(p['category'], quote=True)}" data-search="{html.escape(search_blob, quote=True)}" data-tags="{html.escape(tags_attr, quote=True)}">
-              <div class="card-top">
-                <span class="cat-badge">{html.escape(p['category'])}</span>
-                <button type="button" class="bookmark-btn">☆ 찜하기</button>
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/{html.escape(p['slug'])}.html">
+                  <img class="card-thumb" src="{html.escape(thumb_src, quote=True)}" alt="{html.escape(p.get('image_alt') or p['title'], quote=True)}" loading="lazy" onerror="this.onerror=null;this.src='{html.escape(thumb_fallback, quote=True)}';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">{html.escape(p['category'])}</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/{html.escape(p['slug'])}.html" style="text-decoration:none;color:inherit;">{html.escape(p['title'])}</a></h2>
+                  <div class="meta">{html.escape(p['created_at'][:10])} · ⏱ 약 {read_min}분 읽기</div>
+                  <p style="margin:0;">{html.escape(p['meta_description'])}</p>
+                  <div class="tags">{tags_html}</div>
+                </div>
               </div>
-              <h2><a href="posts/{html.escape(p['slug'])}.html" style="text-decoration:none;color:inherit;">{html.escape(p['title'])}</a></h2>
-              <div class="meta">{html.escape(p['created_at'][:10])}</div>
-              <p>{html.escape(p['meta_description'])}</p>
-              <div class="tags">{tags_html}</div>
             </section>
             """.strip()
         )
 
+    featured_html = build_featured_box(posts)
     home_banner = build_coupang_dynamic_banner(coupang_banner_html)
     curation_widget = build_live_curation_widget(curated_items or [])
+    website_json_ld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": site_name,
+            "url": f"{site_url_clean}/",
+        },
+        ensure_ascii=False,
+    )
 
     index_html = f"""<!doctype html>
 <html lang="ko">
@@ -1155,6 +1703,8 @@ def rebuild_site_indexes(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(site_name)}</title>
   <meta name="description" content="{html.escape(site_name)} - 실시간 핫이슈, 가성비 꿀템, 직장인·자격증·지원금 실전 가이드">
+  <link rel="canonical" href="{html.escape(site_url_clean + '/', quote=True)}">
+  <script type="application/ld+json">{website_json_ld}</script>
   <script>{THEME_INIT_JS}</script>
   <style>{BASE_CSS}</style>
 </head>
@@ -1173,6 +1723,7 @@ def rebuild_site_indexes(
     </div>
   </header>
   <main class="wrap">
+    {featured_html}
     <section class="search-panel" aria-label="게시글 검색">
       <div class="search-row">
         <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
@@ -1191,13 +1742,12 @@ def rebuild_site_indexes(
     <div id="postList">
       {"".join(cards) if cards else "<p>아직 발행된 글이 없습니다.</p>"}
     </div>
-    <div class="load-more-wrap">
-      <button id="loadMoreBtn" class="load-more-btn" type="button">이전 글 더보기</button>
-    </div>
+    <nav id="paginationBar" class="pagination-bar" aria-label="페이지 이동"></nav>
     <div id="emptyState" class="empty-state">
       조건에 맞는 글이 없습니다. 다른 카테고리나 키워드를 선택해 보세요.
     </div>
   </main>
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
   <footer>© {dt.datetime.now().year} {html.escape(site_name)} · <a href="rss.xml">RSS</a> · <a href="sitemap.xml">Sitemap</a></footer>
   <script>{THEME_TOGGLE_JS}</script>
   <script>{INDEX_SEARCH_JS}</script>
@@ -1242,7 +1792,7 @@ def rebuild_site_indexes(
 
 
 # =============================================================================
-# 6. 선택 연동 채널: 텔레그램 & 워드프레스 자동 발행
+# 7. 선택 연동 채널: 텔레그램 & 워드프레스 자동 발행
 # =============================================================================
 def publish_to_telegram(
     post: GeneratedPost,
@@ -1316,7 +1866,7 @@ def publish_to_wordpress(
 
 
 # =============================================================================
-# 7. 서버비 0원 GitHub Actions 자동 스케줄러 (하루 4회 × 3건 = 하루 12건)
+# 8. 서버비 0원 GitHub Actions 자동 스케줄러 (하루 4회 × 4건 = 하루 16건)
 # =============================================================================
 GITHUB_WORKFLOW_YAML = """name: Daily Auto Revenue Publisher
 
@@ -1344,6 +1894,8 @@ jobs:
       - name: Run Auto Revenue Bot
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           ADSENSE_CLIENT_ID: ${{ secrets.ADSENSE_CLIENT_ID }}
           ADSENSE_SLOT_ID: ${{ secrets.ADSENSE_SLOT_ID }}
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
@@ -1353,14 +1905,14 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "오늘의 품절·실전꿀팁 포털"
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python3 auto_revenue_bot.py --limit 3
+        run: python3 auto_revenue_bot.py --limit 4 --output-dir .
 
       - name: Commit & Push generated site
         run: |
           git config user.name "auto-revenue-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add site data
-          git diff --staged --quiet || git commit -m "chore: auto-publish multi-category posts"
+          git add index.html posts images sitemap.xml rss.xml data google*.html naver*.html 2>/dev/null || git add -A
+          git diff --staged --quiet || git commit -m "chore: auto-publish enriched SEO posts"
           git push
 """
 
@@ -1373,23 +1925,23 @@ def init_github_actions(base_dir: Path) -> Path:
 
 
 # =============================================================================
-# 8. 메인 실행 파이프라인
+# 9. 메인 실행 파이프라인
 # =============================================================================
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="멀티 카테고리 트렌드 수집 → 심층 AI 가이드 작성 → 수익화 자동 발행 봇"
+        description="6대 분야 트렌드 수집 → 이미지 자동 매칭 → 심층 AI SEO 가이드 작성 → 수익화 자동 발행 봇"
     )
     parser.add_argument(
         "--limit",
         type=int,
-        default=3,
-        help="한 번 실행 시 새로 발행할 최대 글 수 (기본값: 3)",
+        default=4,
+        help="한 번 실행 시 새로 발행할 최대 글 수 (기본값: 4)",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path("site"),
-        help="정적 블로그 HTML 출력 폴더 (기본값: ./site)",
+        help="정적 블로그 HTML 출력 폴더 (기본값: ./site, 루트 배포 시 .)",
     )
     parser.add_argument(
         "--db-path",
@@ -1419,9 +1971,12 @@ def main() -> int:
         return 0
 
     site_name = os.getenv("SITE_NAME", "오늘의 품절·실전꿀팁 포털")
-    site_url = os.getenv("SITE_URL", "https://your-username.github.io/your-repo/site")
+    site_url = os.getenv("SITE_URL", "https://dailykkultip.com")
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODELS[0]).strip()
+    pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
+    pixabay_key = os.getenv("PIXABAY_API_KEY", "").strip()
+    auto_stock_images = os.getenv("AUTO_STOCK_IMAGES", "1").strip() != "0"
     adsense_client = os.getenv("ADSENSE_CLIENT_ID", "").strip()
     adsense_slot = os.getenv("ADSENSE_SLOT_ID", "").strip()
     affiliate_link = os.getenv(
@@ -1445,7 +2000,9 @@ def main() -> int:
 
     db = HistoryDB(args.db_path)
     posts_dir = args.output_dir / "posts"
+    images_dir = args.output_dir / "images"
     posts_dir.mkdir(parents=True, exist_ok=True)
+    images_dir.mkdir(parents=True, exist_ok=True)
 
     items = get_demo_items() if args.demo else fetch_rss_items(feed_urls)
     if not items:
@@ -1468,10 +2025,24 @@ def main() -> int:
         else:
             post = generate_fallback_post(item)
 
+        img_url, img_alt, img_credit = collect_post_image(
+            post=post,
+            images_dir=images_dir,
+            site_name=site_name,
+            pexels_key=pexels_key,
+            pixabay_key=pixabay_key,
+            allow_remote=(auto_stock_images and not args.demo),
+        )
+        post.image_url = img_url
+        post.image_alt = img_alt
+        post.image_credit = img_credit
+
+        read_minutes = estimate_reading_minutes(post.body_html)
         recent_before = db.list_recent_posts(limit=10)
         html_doc = render_post_html(
             post=post,
             site_name=site_name,
+            site_url=site_url,
             adsense_client=adsense_client,
             adsense_slot=adsense_slot,
             affiliate_link=affiliate_link,
@@ -1481,7 +2052,7 @@ def main() -> int:
         )
         out_file = posts_dir / f"{post.slug}.html"
         out_file.write_text(html_doc, encoding="utf-8")
-        db.save_post(post)
+        db.save_post(post, read_minutes=read_minutes)
         published_count += 1
         print(f"[생성] {out_file} ({post.title})")
 
