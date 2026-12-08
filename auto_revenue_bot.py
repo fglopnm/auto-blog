@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-Auto Revenue Bot (자동화 수익형 콘텐츠 발행 파이프라인)
-======================================================
+Auto Revenue Bot v2.0 (체류시간 극대화 멀티카테고리 자동화 포털)
+================================================================
 외부 라이브러리 설치 없이 Python 표준 라이브러리만으로 동작하는
-1인 수익화 자동화 프로그램입니다.
+1인 수익화·고체류시간 콘텐츠 포털 자동화 프로그램입니다.
 
-[수익화 및 체류시간 강화 구조]
-1. 최신 트렌드/뉴스 RSS 자동 수집 (SQLite 중복 발행 방지)
-2. Gemini API로 오리지널 SEO 블로그 글 + 텔레그램 요약 자동 생성
-   (신규 AQ. 인증 키용 x-goog-api-key 헤더 및 최신 gemini-3.5-flash-lite 모델 지원)
-3. Google AdSense 광고 슬롯 + 쿠팡 파트너스 실시간 다이나믹 배너 + 제휴 카드 + 공정위 문구 자동 삽입
-4. 유명 블로그 스타일 자동 카테고리 분류 + 실시간 키워드 검색 + 인기 태그 필터 + 찜하기(북마크)
-5. 합법적 RSS 실시간 이슈 큐레이션 위젯 + 게시글 하단 함께 보면 좋은 글 추천
-6. `--init-github-actions` 옵션으로 서버비 0원 매일 자동 실행 워크플로 생성
+[v2.0 핵심 업그레이드]
+1. 4대 핵심 분야 멀티 RSS 라운드 로빈 수집 (실시간 핫이슈 / 품절·가성비 꿀템 /
+   직장인·비전문직·전문직 지원금·자격증·절세 / IT·AI 실무 꿀팁)
+2. Gemini 심층 SEO 가이드 생성 (3줄 요약 + 자동 목차 + 비교표 + 인터랙티브 체크리스트 + FAQ)
+   + 503/429 일시 오류 자동 재시도
+3. 체류시간 극대화 UX:
+   - 상단 읽기 진행률 바(Reading Progress Bar) & 예상 읽기 시간
+   - 메인 내장 무료 실용 도구 (할인·단가 계산기 / 시급·월급·연봉 환산기)
+   - 자동 카테고리 분류 탭 + 실시간 키워드 검색 + 인기 태그 필터
+   - 찜하기(북마크) + 최근 본 글 기록 + 12개씩 더보기 페이지네이션
+   - 합법적 RSS 실시간 이슈 속보 큐레이션 + 게시글 하단 관련 글 추천
+4. 수익화: 쿠팡 파트너스 실시간 다이나믹 배너 + 추천 카드(공정위 문구 자동) + 구글 애드센스
+5. 하루 4회(07시·12시·18시·22시 KST) 자동 발행으로 하루 12건·월 360건 자동 축적
 """
 
 from __future__ import annotations
@@ -23,10 +28,12 @@ import collections
 import datetime as dt
 import html
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -37,12 +44,34 @@ from typing import Any
 
 
 # =============================================================================
-# 1. 기본 설정 (환경변수로 손쉽게 변경 가능)
+# 1. 기본 설정 (4대 고클릭·실용 멀티 RSS & 카테고리 규칙)
 # =============================================================================
 DEFAULT_FEEDS = [
-    # Google News Korea - 테크/IT 및 경제 트렌드 RSS
-    "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko",
-    "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
+    # 1) 품절대란·신상·가성비 꿀템 (쿠팡 전환율 최상)
+    (
+        "https://news.google.com/rss/search?q="
+        "%28%EB%8B%A4%EC%9D%B4%EC%86%8C%20OR%20%ED%8E%B8%EC%9D%98%EC%A0%90%20OR%20"
+        "%EC%98%AC%EB%A6%AC%EB%B8%8C%EC%98%81%20OR%20%EC%BD%94%EC%8A%A4%ED%8A%B8%EC%BD%94%29%20"
+        "%28%ED%92%88%EC%A0%88%20OR%20%EC%8B%A0%EC%83%81%20OR%20%EA%BF%80%ED%85%9C%20OR%20"
+        "%EA%B0%80%EC%84%B1%EB%B9%84%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+    ),
+    # 2) 직장인·비전문직·전문직·자영업자 필수 (자격증·국비지원·지원금·연말정산·실업급여)
+    (
+        "https://news.google.com/rss/search?q="
+        "%28%EC%A7%81%EC%9E%A5%EC%9D%B8%20OR%20%EC%9E%90%EA%B2%A9%EC%A6%9D%20OR%20"
+        "%EA%B5%AD%EB%B9%84%EC%A7%80%EC%9B%90%20OR%20%EC%97%B0%EB%A7%90%EC%A0%95%EC%82%B0%20OR%20"
+        "%EC%8B%A4%EC%97%85%EA%B8%89%EC%97%AC%20OR%20%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%EA%B8%88%20OR%20"
+        "%EC%86%8C%EC%83%81%EA%B3%B5%EC%9D%B8%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+    ),
+    # 3) IT·AI 업무 자동화·생산성 무료 툴·생활 꿀팁
+    (
+        "https://news.google.com/rss/search?q="
+        "%28AI%20%EC%97%85%EB%AC%B4%20OR%20%EC%A0%9C%EB%AF%B8%EB%82%98%EC%9D%B4%20OR%20"
+        "%EC%83%9D%EC%82%B0%EC%84%B1%20%EC%95%B1%20OR%20%EB%AC%B4%EB%A3%8C%20%ED%88%B4%20OR%20"
+        "%EC%83%9D%ED%99%9C%EA%BF%80%ED%8C%81%29%20when%3A7d&hl=ko&gl=KR&ceid=KR:ko"
+    ),
+    # 4) 대한민국 실시간 주요 핫이슈
+    "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko",
 ]
 
 DEFAULT_GEMINI_MODELS = [
@@ -53,7 +82,7 @@ DEFAULT_GEMINI_MODELS = [
 ]
 
 USER_AGENT = (
-    "Mozilla/5.0 (compatible; AutoRevenueBot/1.4; +https://github.com/)"
+    "Mozilla/5.0 (compatible; AutoRevenueBot/2.0; +https://github.com/)"
 )
 
 FTC_DISCLOSURE_KO = (
@@ -61,13 +90,14 @@ FTC_DISCLOSURE_KO = (
     "이에 따른 일정액의 수수료를 제공받을 수 있습니다."
 )
 
-# 유명 블로그 스타일 자동 카테고리 규칙 (키워드 매칭)
+# 유명 블로그 스타일 자동 카테고리 규칙
 CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
-    ("다이소·생활", ("다이소", "생활", "자취", "주방", "청소", "수납", "다이클로", "패딩", "와츠", "100엔", "꿀템", "품절")),
-    ("편의점·식품", ("편의점", "gs25", "cu", "세븐일레븐", "이마트24", "코스트코", "간식", "케이크", "와인", "위스키", "음료", "먹거리", "신상")),
+    ("다이소·생활꿀템", ("다이소", "생활", "자취", "주방", "청소", "수납", "다이클로", "패딩", "와츠", "100엔", "꿀템", "품절")),
+    ("편의점·식품신상", ("편의점", "gs25", "cu", "세븐일레븐", "이마트24", "코스트코", "간식", "케이크", "와인", "위스키", "음료", "먹거리", "신상")),
+    ("취업·자격증·지원금", ("직장인", "자격증", "국비", "취업", "이직", "연말정산", "실업급여", "지원금", "소상공인", "환급", "청년", "근로", "연봉", "세금", "절세", "알바")),
     ("뷰티·헬스", ("올리브영", "뷰티", "화장품", "스킨케어", "영양제", "건기식", "건강", "운동", "홈트")),
-    ("IT·가전", ("ai", "인공지능", "노트북", "스마트폰", "이어폰", "가전", "청소기", "키보드", "배터리", "전기차", "보안", "페이코", "앱")),
-    ("경제·이슈", ("비트코인", "코인", "주식", "금융", "경제", "부동산", "환율", "금리", "할인", "특가", "가성비")),
+    ("IT·AI실무", ("ai", "인공지능", "제미나이", "챗gpt", "노트북", "스마트폰", "이어폰", "가전", "청소기", "키보드", "배터리", "전기차", "보안", "페이코", "생산성", "앱")),
+    ("경제·핫이슈", ("비트코인", "코인", "주식", "금융", "경제", "부동산", "환율", "금리", "할인", "특가", "가성비")),
 ]
 
 
@@ -76,7 +106,7 @@ def classify_category(title: str, meta_description: str, tags: list[str]) -> str
     for category_name, keywords in CATEGORY_RULES:
         if any(kw in blob for kw in keywords):
             return category_name
-    return "트렌드·기타"
+    return "실시간·이슈"
 
 
 @dataclass
@@ -93,7 +123,9 @@ class GeneratedPost:
     title: str
     meta_description: str
     tags: list[str]
+    tldr: list[str]
     body_html: str
+    checklist: list[str]
     telegram_summary: str
     source_title: str
     source_link: str
@@ -152,7 +184,7 @@ class HistoryDB:
             )
             conn.commit()
 
-    def list_recent_posts(self, limit: int = 500) -> list[dict[str, Any]]:
+    def list_recent_posts(self, limit: int = 1000) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -181,7 +213,7 @@ class HistoryDB:
 
 
 # =============================================================================
-# 3. 트렌드 RSS 수집기
+# 3. 멀티 RSS 라운드 로빈 수집기 (429 방지 딜레이 포함)
 # =============================================================================
 def strip_html_tags(raw: str) -> str:
     clean = re.sub(r"<[^>]+>", " ", raw or "")
@@ -189,9 +221,12 @@ def strip_html_tags(raw: str) -> str:
     return re.sub(r"\s+", " ", clean).strip()
 
 
-def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 8) -> list[NewsItem]:
-    items: list[NewsItem] = []
-    for url in feed_urls:
+def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 6) -> list[NewsItem]:
+    per_feed_lists: list[list[NewsItem]] = []
+    for idx, url in enumerate(feed_urls):
+        if idx > 0:
+            time.sleep(1.5)  # 429(Too Many Requests) 방지
+        feed_items: list[NewsItem] = []
         try:
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=15) as resp:
@@ -203,7 +238,7 @@ def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 8) -> list[NewsIte
                 pub_date = (item_el.findtext("pubDate") or "").strip()
                 desc = strip_html_tags(item_el.findtext("description") or "")
                 if title and link:
-                    items.append(
+                    feed_items.append(
                         NewsItem(
                             title=title,
                             link=link,
@@ -212,36 +247,57 @@ def fetch_rss_items(feed_urls: list[str], max_per_feed: int = 8) -> list[NewsIte
                         )
                     )
         except Exception as exc:
-            print(f"[경고] RSS 수집 실패 ({url}): {exc}", file=sys.stderr)
-    return items
+            print(f"[경고] RSS 수집 실패 ({url[:60]}...): {exc}", file=sys.stderr)
+        if feed_items:
+            per_feed_lists.append(feed_items)
+
+    # 각 분야가 골고루 발행되도록 라운드 로빈으로 섞기
+    interleaved: list[NewsItem] = []
+    seen_links: set[str] = set()
+    max_len = max((len(lst) for lst in per_feed_lists), default=0)
+    for i in range(max_len):
+        for lst in per_feed_lists:
+            if i < len(lst) and lst[i].link not in seen_links:
+                seen_links.add(lst[i].link)
+                interleaved.append(lst[i])
+    return interleaved
 
 
 def get_demo_items() -> list[NewsItem]:
     today = dt.datetime.now().strftime("%Y-%m-%d")
     return [
         NewsItem(
-            title=f"다이소 5천원 패딩 조끼 품절 대란! 실속 구매 팁 ({today})",
-            link=f"https://example.com/demo/daiso-vest-{today}",
+            title=f"직장인·프리랜서 연말정산 환급액 늘리는 필수 공제 체크리스트 ({today})",
+            link=f"https://example.com/demo/tax-guide-{today}",
             published=today,
             summary=(
-                "초저가 가성비 생활템과 겨울 방한 아이템이 인기를 끌면서 "
-                "매장 재고 조회 및 온라인 재입고 알림 활용법이 주목받고 있습니다."
+                "비전문직·전문직·프리랜서 모두 놓치기 쉬운 월세 세액공제, "
+                "중소기업 취업자 소득세 감면, 신용카드·체크카드 황금 비율 정리."
             ),
         ),
         NewsItem(
-            title=f"편의점 신상 간식·가성비 디저트 인기 비교 ({today})",
-            link=f"https://example.com/demo/cvs-snack-{today}",
+            title=f"다이소 5천원 패딩 조끼 품절 대란! 재고 조회와 대체 가성비템 ({today})",
+            link=f"https://example.com/demo/daiso-vest-{today}",
             published=today,
             summary=(
-                "주요 편의점 브랜드가 출시한 신상 디저트와 할인 행사 상품을 "
-                "가격·칼로리·구매 팁 기준으로 정리했습니다."
+                "초저가 겨울 방한템 품절 대란 속 매장별 재고 확인 방법과 "
+                "비슷한 가격대의 실속 대체 제품을 비교 정리했습니다."
+            ),
+        ),
+        NewsItem(
+            title=f"국비지원 무료 자격증 추천 TOP 5: 비전공자도 바로 취업·부업 활용 ({today})",
+            link=f"https://example.com/demo/cert-guide-{today}",
+            published=today,
+            summary=(
+                "국민내일배움카드를 활용해 수강료 부담 없이 딸 수 있는 "
+                "실무형 자격증과 신청 절차를 한눈에 정리했습니다."
             ),
         ),
     ]
 
 
 # =============================================================================
-# 4. AI SEO 콘텐츠 생성기 (Gemini REST API - x-goog-api-key 헤더 방식)
+# 4. AI 심층 SEO 콘텐츠 생성기 (503/429 자동 재시도 포함)
 # =============================================================================
 def make_slug(text: str) -> str:
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -273,7 +329,7 @@ def _call_gemini_model(prompt: str, api_key: str, model: str) -> str:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
+        with urllib.request.urlopen(req, timeout=50) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return data["candidates"][0]["content"]["parts"][0]["text"].strip()
     except urllib.error.HTTPError as err:
@@ -287,9 +343,10 @@ def _call_gemini_model(prompt: str, api_key: str, model: str) -> str:
 
 def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> GeneratedPost:
     prompt = f"""
-당신은 한국어 SEO 전문 콘텐츠 에디터입니다.
-아래 최신 이슈를 바탕으로 독자에게 실질적인 도움이 되는 오리지널 블로그 글을 작성하세요.
-원문을 그대로 베끼지 말고, 핵심 배경·장단점 비교·구매/실천 체크리스트·자주 묻는 질문(FAQ) 중심으로 재구성하세요.
+당신은 대한민국 상위 1% 정보·생활·실무 전문 파워블로거이자 SEO 에디터입니다.
+아래 최신 이슈를 바탕으로, 방문자가 끝까지 정독하고 북마크할 만한 깊이 있는 실전 가이드를 작성하세요.
+원문을 그대로 베끼지 말고, 비전문직·직장인·일반 소비자 누구나 바로 써먹을 수 있도록
+핵심 배경, 상황별 비교표(<table>), 실전 활용 팁, 주의사항, 자주 묻는 질문(FAQ)을 풍부하게 구성하세요.
 
 [참고 이슈]
 - 제목: {item.title}
@@ -297,10 +354,12 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
 
 반드시 아래 JSON 형식으로만 응답하세요 (코드블록 없이 순수 JSON):
 {{
-  "title": "클릭을 부르는 자연스러운 SEO 제목 (45자 이내)",
-  "meta_description": "검색 결과 요약문 (110자 이내)",
-  "tags": ["태그1", "태그2", "태그3"],
-  "body_html": "<h2>소제목</h2><p>본문...</p> 형식의 깔끔한 HTML (h2 3개 이상, 실용 팁 리스트 포함, 800~1200자)",
+  "title": "검색 클릭을 부르는 자연스러운 한국어 SEO 제목 (45자 이내)",
+  "meta_description": "핵심 이득이 드러나는 검색 결과 요약문 (115자 이내)",
+  "tags": ["핵심태그1", "핵심태그2", "핵심태그3", "핵심태그4"],
+  "tldr": ["핵심 요약 1줄", "핵심 요약 2줄", "핵심 요약 3줄"],
+  "body_html": "<h2>소제목</h2><p>...</p><table><thead><tr><th>구분</th><th>핵심 내용</th></tr></thead><tbody>...</tbody></table> 형식의 풍성한 HTML (h2 4개, 깔끔한 비교표 1개, 구체적 예시와 FAQ 포함, 1400~1900자)",
+  "checklist": ["독자가 바로 실행할 수 있는 체크 항목 1", "체크 항목 2", "체크 항목 3", "체크 항목 4"],
   "telegram_summary": "텔레그램 채널용 3줄 핵심 요약 (이모지 적절히 포함)"
 }}
 """.strip()
@@ -313,30 +372,41 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
     raw_text = ""
     used_model = preferred_model
     for model_name in models_to_try:
-        try:
-            raw_text = _call_gemini_model(prompt, api_key, model_name)
-            used_model = model_name
+        for attempt in range(3):
+            try:
+                raw_text = _call_gemini_model(prompt, api_key, model_name)
+                used_model = model_name
+                break
+            except Exception as exc:
+                last_error = exc
+                err_str = str(exc)
+                if "HTTP 404" in err_str:
+                    break
+                if ("HTTP 503" in err_str or "HTTP 429" in err_str) and attempt < 2:
+                    wait_sec = 3 * (attempt + 1)
+                    print(f"[안내] {model_name} 일시 혼잡({attempt + 1}/3), {wait_sec}초 후 재시도...", file=sys.stderr)
+                    time.sleep(wait_sec)
+                    continue
+                break
+        if raw_text:
             break
-        except Exception as exc:
-            last_error = exc
-            if "HTTP 404" in str(exc):
-                continue
-            raise
 
     if not raw_text:
         raise RuntimeError(str(last_error or "Gemini 응답을 받지 못했습니다."))
 
     raw_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text, flags=re.DOTALL)
     parsed = json.loads(raw_text)
-    print(f"[AI 작성 성공] 모델: {used_model}")
+    print(f"[AI 심층 작성 성공] 모델: {used_model}")
 
     now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
     return GeneratedPost(
         slug=make_slug(parsed.get("title", item.title)),
         title=parsed["title"],
-        meta_description=parsed.get("meta_description", item.summary[:110]),
-        tags=parsed.get("tags", ["트렌드", "꿀템"])[:5],
+        meta_description=parsed.get("meta_description", item.summary[:115]),
+        tags=parsed.get("tags", ["트렌드", "생활꿀팁"])[:5],
+        tldr=parsed.get("tldr", [])[:3],
         body_html=parsed["body_html"],
+        checklist=parsed.get("checklist", [])[:5],
         telegram_summary=parsed.get("telegram_summary", parsed["title"]),
         source_title=item.title,
         source_link=item.link,
@@ -345,38 +415,48 @@ def generate_with_gemini(item: NewsItem, api_key: str, preferred_model: str) -> 
 
 
 def generate_fallback_post(item: NewsItem) -> GeneratedPost:
-    """GEMINI_API_KEY가 없거나 데모 실행 시 동작하는 안전한 로컬 템플릿 생성기"""
     now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
     safe_title = html.escape(item.title)
     safe_summary = html.escape(item.summary or "최신 트렌드 핵심 내용을 정리했습니다.")
 
     body_html = f"""
-    <p><strong>핵심 요약:</strong> {safe_summary}</p>
     <h2>1. 왜 지금 주목해야 할까?</h2>
-    <p>최근 <strong>{safe_title}</strong> 이슈가 빠르게 확산되면서 관련 상품과 소비자의 관심도 함께 높아지고 있습니다. 핵심 포인트만 미리 파악하면 불필요한 시행착오를 줄이고 더 실속 있는 선택을 할 수 있습니다.</p>
-    <h2>2. 구매·활용 전 체크리스트</h2>
+    <p>최근 <strong>{safe_title}</strong> 이슈가 빠르게 확산되면서 실생활과 업무에 바로 적용할 수 있는 실속 정보를 찾는 분이 늘고 있습니다. {safe_summary}</p>
+    <h2>2. 한눈에 보는 핵심 비교표</h2>
+    <table>
+      <thead><tr><th>구분</th><th>핵심 포인트</th><th>추천 대상</th></tr></thead>
+      <tbody>
+        <tr><td>초보자·입문</td><td>비용 부담 없는 무료·저가 옵션부터 시작</td><td>처음 접하는 일반인·비전문직</td></tr>
+        <tr><td>실속형·효율</td><td>할인·지원 혜택과 대체 옵션을 함께 비교</td><td>직장인·자영업자·알뜰 소비자</td></tr>
+      </tbody>
+    </table>
+    <h2>3. 바로 써먹는 실전 팁</h2>
     <ul>
-      <li>실제 후기와 가격 대비 만족도를 먼저 비교해 보세요.</li>
-      <li>품절이 잦은 인기 상품은 온라인 재입고 알림이나 유사 대체템을 함께 확인하는 것이 좋습니다.</li>
-      <li>행사·카드 할인 적용 여부와 배송비까지 포함한 최종 가격을 확인하세요.</li>
+      <li>공식 안내 페이지나 최신 공고를 기준으로 마감 기한과 조건을 먼저 확인하세요.</li>
+      <li>비슷한 대안 상품·제도가 있다면 가격과 유지 조건을 최소 2곳 이상 비교하는 것이 안전합니다.</li>
+      <li>자주 확인해야 하는 정보는 상단 찜하기 버튼으로 저장해 두면 편합니다.</li>
     </ul>
-    <h2>3. 자주 묻는 질문 (FAQ)</h2>
-    <p><strong>Q. 오프라인 매장에 재고가 없으면 어떻게 하나요?</strong><br>온라인 몰이나 쿠팡 등 대체 판매처에서 유사 스펙의 가성비 제품을 비교해 보시는 것이 빠릅니다.</p>
+    <h2>4. 자주 묻는 질문 (FAQ)</h2>
+    <p><strong>Q. 비전문가도 바로 따라 할 수 있나요?</strong><br>네, 아래 체크리스트 순서대로 하나씩 확인하시면 복잡한 절차 없이 쉽게 적용할 수 있습니다.</p>
     """.strip()
-
-    telegram_summary = (
-        f"📌 {item.title}\n"
-        f"- {item.summary[:120]}\n"
-        f"- 자세한 정리와 추천 가이드는 아래 링크에서 확인하세요."
-    )
 
     return GeneratedPost(
         slug=make_slug(item.title),
-        title=f"[트렌드 브리핑] {item.title}",
-        meta_description=(item.summary or item.title)[:110],
-        tags=["트렌드", "가성비", "꿀템"],
+        title=f"[실전 정리] {item.title}",
+        meta_description=(item.summary or item.title)[:115],
+        tags=["생활꿀팁", "가성비", "실전정리"],
+        tldr=[
+            safe_summary[:90],
+            "초보자·직장인 모두 바로 적용할 수 있는 핵심 비교표와 체크리스트 정리",
+            "구매·신청 전 꼭 확인해야 할 주의사항과 FAQ 포함",
+        ],
         body_html=body_html,
-        telegram_summary=telegram_summary,
+        checklist=[
+            "본인에게 해당하는 조건·기한 먼저 확인하기",
+            "공식 채널 또는 최저가 판매처 2곳 이상 비교하기",
+            "추가 할인·지원 혜택 중복 적용 여부 체크하기",
+        ],
+        telegram_summary=f"📌 {item.title}\n- {item.summary[:120]}",
         source_title=item.title,
         source_link=item.link,
         created_at=now_iso,
@@ -384,7 +464,7 @@ def generate_fallback_post(item: NewsItem) -> GeneratedPost:
 
 
 # =============================================================================
-# 5. 수익화 블록 & 정적 블로그 빌더 (카테고리 + 실시간 검색 + 북마크 + 이슈 큐레이션)
+# 5. 수익화 블록 + 체류시간 극대화 UI (목차, 진행률 바, 체크리스트, 무료 계산기)
 # =============================================================================
 def build_adsense_block(client_id: str, slot_id: str) -> str:
     if not client_id:
@@ -437,11 +517,10 @@ def build_affiliate_card(link: str, title: str, show_ftc: bool = True) -> str:
 
 
 def build_live_curation_widget(curated_items: list[NewsItem]) -> str:
-    """타 사이트 무단 미러링 대신 합법적인 RSS 헤드라인·출처 큐레이션 위젯"""
     if not curated_items:
         return ""
     rows = []
-    for it in curated_items[:5]:
+    for it in curated_items[:6]:
         rows.append(
             f'<li><a href="{html.escape(it.link, quote=True)}" target="_blank" rel="noopener noreferrer">'
             f'{html.escape(it.title)}</a></li>'
@@ -450,7 +529,7 @@ def build_live_curation_widget(curated_items: list[NewsItem]) -> str:
     <section class="curation-box" aria-label="실시간 인기 이슈 모아보기">
       <div class="curation-head">
         <span class="live-dot"></span>
-        <strong>지금 뜨는 관련 이슈 속보</strong>
+        <strong>지금 뜨는 실시간 속보 · 핫이슈</strong>
         <span class="curation-sub">원문 출처 바로가기</span>
       </div>
       <ul class="curation-list">{"".join(rows)}</ul>
@@ -458,12 +537,50 @@ def build_live_curation_widget(curated_items: list[NewsItem]) -> str:
     """.strip()
 
 
+def inject_toc_and_ids(body_html: str) -> tuple[str, str]:
+    """본문의 <h2> 태그에 자동으로 ID를 붙이고 클릭 가능한 목차(TOC) 생성"""
+    toc_items: list[tuple[str, str]] = []
+    counter = 0
+
+    def repl(match: re.Match[str]) -> str:
+        nonlocal counter
+        counter += 1
+        inner = match.group(1)
+        plain = strip_html_tags(inner)
+        sec_id = f"sec-{counter}"
+        toc_items.append((sec_id, plain))
+        return f'<h2 id="{sec_id}">{inner}</h2>'
+
+    updated = re.sub(r"<h2[^>]*>(.*?)</h2>", repl, body_html, flags=re.IGNORECASE | re.DOTALL)
+    if len(toc_items) < 2:
+        return updated, ""
+
+    links = "".join(
+        f'<li><a href="#{sid}">{html.escape(label)}</a></li>'
+        for sid, label in toc_items
+    )
+    toc_html = f"""
+    <nav class="toc-box" aria-label="글 목차">
+      <div class="toc-title">📑 이 글의 목차 (클릭 시 바로 이동)</div>
+      <ol>{links}</ol>
+    </nav>
+    """.strip()
+    return updated, toc_html
+
+
+def estimate_reading_minutes(body_html: str) -> int:
+    text_len = len(strip_html_tags(body_html))
+    return max(1, math.ceil(text_len / 450))
+
+
 BASE_CSS = """
 :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --accent:#2563eb; --border:#e2e8f0; }
 * { box-sizing:border-box; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.75; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; }
+.progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
 header { background:#0f172a; color:#fff; padding:20px 16px 0; }
-.wrap { max-width:820px; margin:0 auto; padding:0 16px; }
+.wrap { max-width:840px; margin:0 auto; padding:0 16px; }
 header .header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-bottom:16px; }
 header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
 header .home-pill { font-size:.85rem; font-weight:500; background:rgba(255,255,255,.15); padding:6px 12px; border-radius:999px; }
@@ -474,7 +591,7 @@ header .home-pill { font-size:.85rem; font-weight:500; background:rgba(255,255,2
 .cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
 .cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
 main { padding:24px 0 60px; }
-article, .post-card, .search-panel, .related-box, .curation-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
 .search-panel { padding:16px 20px; }
 .search-row { display:flex; gap:8px; align-items:center; }
 .search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid #cbd5e1; border-radius:10px; outline:none; background:#fff; color:var(--text); }
@@ -487,6 +604,20 @@ article, .post-card, .search-panel, .related-box, .curation-box { background:var
 .chip.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
 .search-status { margin-top:10px; font-size:.85rem; color:var(--muted); }
 .empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed #cbd5e1; border-radius:14px; display:none; }
+.tools-box { padding:16px 20px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border-color:#bfdbfe; }
+.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:#1e3a8a; list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+.tool-card { background:#fff; border:1px solid #dbeafe; border-radius:12px; padding:14px; }
+.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:#0f172a; }
+.tool-card label { display:block; font-size:.8rem; color:var(--muted); margin-top:6px; }
+.tool-card input { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; margin-top:3px; font-size:.92rem; }
+.tool-result { margin-top:10px; padding:10px; background:#eff6ff; border-radius:8px; font-size:.86rem; color:#1e40af; font-weight:600; line-height:1.5; }
+.recent-box { padding:14px 18px; display:none; }
+.recent-box.show { display:block; }
+.recent-title { font-size:.88rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.recent-links { display:flex; gap:8px; flex-wrap:wrap; }
+.recent-links a { font-size:.82rem; background:#f1f5f9; color:#334155; text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recent-links a:hover { background:#e2e8f0; color:var(--accent); }
 .curation-box { padding:16px 20px; background:linear-gradient(180deg,#ffffff,#f8fafc); }
 .curation-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.95rem; }
 .live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
@@ -499,6 +630,26 @@ article, .post-card, .search-panel, .related-box, .curation-box { background:var
 .cat-badge { display:inline-block; background:#e0e7ff; color:#3730a3; font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
 .bookmark-btn { border:1px solid #cbd5e1; background:#fff; color:#475569; border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
 .bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
+.tldr-box { background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:16px 18px; margin:18px 0; }
+.tldr-title { font-weight:700; color:#0369a1; font-size:.94rem; margin-bottom:6px; }
+.tldr-box ul { margin:0; padding-left:18px; }
+.toc-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
+.toc-title { font-weight:700; font-size:.92rem; margin-bottom:8px; }
+.toc-box ol { margin:0; padding-left:20px; }
+.toc-box a { color:#334155; text-decoration:none; font-size:.9rem; }
+.toc-box a:hover { color:var(--accent); text-decoration:underline; }
+.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); }
+.content th { background:#f1f5f9; text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); }
+.content td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.check-box { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:16px 18px; margin:24px 0; }
+.check-title { font-weight:700; color:#166534; font-size:.96rem; margin-bottom:10px; }
+.check-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
+.check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
+.check-list label.done span { text-decoration:line-through; color:#64748b; }
+.load-more-wrap { text-align:center; margin:14px 0 24px; }
+.load-more-btn { background:#0f172a; color:#fff; border:none; padding:12px 26px; border-radius:10px; font-size:.94rem; font-weight:700; cursor:pointer; display:none; }
+.load-more-btn.show { display:inline-block; }
 h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
 h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
 .post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.2rem; }
@@ -522,8 +673,49 @@ footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 1
 """.strip()
 
 
+POST_INTERACTIVE_JS = """
+(function() {
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  });
+
+  // 최근 본 글 기록 저장
+  try {
+    const meta = document.getElementById('postMeta');
+    if (meta) {
+      const slug = meta.dataset.slug;
+      const title = meta.dataset.title;
+      const key = 'auto_blog_recent_v1';
+      let list = JSON.parse(localStorage.getItem(key) || '[]').filter(x => x.slug !== slug);
+      list.unshift({ slug, title });
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 6)));
+    }
+  } catch {}
+
+  // 체크리스트 체크 상태 저장
+  const boxes = Array.from(document.querySelectorAll('.check-list input[type="checkbox"]'));
+  boxes.forEach(cb => {
+    const key = 'chk_' + cb.dataset.key;
+    try {
+      if (localStorage.getItem(key) === '1') {
+        cb.checked = true;
+        cb.closest('label').classList.add('done');
+      }
+    } catch {}
+    cb.addEventListener('change', () => {
+      cb.closest('label').classList.toggle('done', cb.checked);
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch {}
+    });
+  });
+})();
+""".strip()
+
+
 def build_related_posts_html(recent_posts: list[dict[str, Any]], current_slug: str) -> str:
-    others = [p for p in recent_posts if p["slug"] != current_slug][:4]
+    others = [p for p in recent_posts if p["slug"] != current_slug][:5]
     if not others:
         return ""
     items_html = "".join(
@@ -534,7 +726,7 @@ def build_related_posts_html(recent_posts: list[dict[str, Any]], current_slug: s
     )
     return f"""
     <section class="related-box">
-      <h3>함께 보면 좋은 최신 글</h3>
+      <h3>함께 보면 좋은 최신 실전 글</h3>
       <ul class="related-list">{items_html}</ul>
     </section>
     """.strip()
@@ -558,6 +750,28 @@ def render_post_html(
     )
     category = classify_category(post.title, post.meta_description, post.tags)
     tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in post.tags)
+    read_min = estimate_reading_minutes(post.body_html)
+
+    tldr_html = ""
+    if post.tldr:
+        tldr_lis = "".join(f"<li>{html.escape(line)}</li>" for line in post.tldr if line.strip())
+        tldr_html = f'<div class="tldr-box"><div class="tldr-title">⚡ 바쁜 분들을 위한 3줄 핵심 요약</div><ul>{tldr_lis}</ul></div>'
+
+    body_with_ids, toc_html = inject_toc_and_ids(post.body_html)
+
+    checklist_html = ""
+    if post.checklist:
+        chk_rows = "".join(
+            f'<li><label><input type="checkbox" data-key="{html.escape(post.slug)}_{i}"><span>{html.escape(item)}</span></label></li>'
+            for i, item in enumerate(post.checklist)
+            if item.strip()
+        )
+        checklist_html = (
+            '<section class="check-box">'
+            '<div class="check-title">✅ 바로 실행하는 실전 체크리스트 (체크 시 자동 저장)</div>'
+            f'<ul class="check-list">{chk_rows}</ul></section>'
+        )
+
     top_ad = build_adsense_block(adsense_client, adsense_slot)
     dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
     aff_card = build_affiliate_card(
@@ -578,6 +792,7 @@ def render_post_html(
   {adsense_head}
 </head>
 <body>
+  <div id="progressBar" class="progress-bar"></div>
   <header>
     <div class="wrap header-row">
       <a href="../index.html">{html.escape(site_name)}</a>
@@ -585,15 +800,18 @@ def render_post_html(
     </div>
   </header>
   <main class="wrap">
-    <article>
+    <article id="postMeta" data-slug="{html.escape(post.slug, quote=True)}" data-title="{html.escape(post.title, quote=True)}">
       <div class="card-top">
         <span class="cat-badge">{html.escape(category)}</span>
       </div>
       <h1>{html.escape(post.title)}</h1>
-      <div class="meta">발행일: {html.escape(post.created_at[:10])}</div>
+      <div class="meta">발행일: {html.escape(post.created_at[:10])} · ⏱ 약 {read_min}분 소요</div>
       <div class="tags">{tags_html}</div>
+      {tldr_html}
+      {toc_html}
       {top_ad}
-      <div class="content">{post.body_html}</div>
+      <div class="content">{body_with_ids}</div>
+      {checklist_html}
       {dynamic_banner}
       {aff_card}
       <div class="source-box">
@@ -602,7 +820,8 @@ def render_post_html(
     </article>
     {related_html}
   </main>
-  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · Automated Revenue Content Hub</footer>
+  <footer>© {dt.datetime.now().year} {html.escape(site_name)} · Automated Knowledge &amp; Deals Hub</footer>
+  <script>{POST_INTERACTIVE_JS}</script>
 </body>
 </html>
 """
@@ -611,10 +830,14 @@ def render_post_html(
 INDEX_SEARCH_JS = """
 (function() {
   const STORAGE_KEY = 'auto_blog_bookmarks_v1';
+  const RECENT_KEY = 'auto_blog_recent_v1';
+  const PAGE_SIZE = 12;
+
   const input = document.getElementById('searchInput');
   const clearBtn = document.getElementById('clearBtn');
   const statusEl = document.getElementById('searchStatus');
   const emptyEl = document.getElementById('emptyState');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
   const cards = Array.from(document.querySelectorAll('.post-card'));
   const chips = Array.from(document.querySelectorAll('.chip'));
   const catTabs = Array.from(document.querySelectorAll('.cat-tab'));
@@ -622,6 +845,7 @@ INDEX_SEARCH_JS = """
 
   let activeCat = '';
   let activeTag = '';
+  let visibleLimit = PAGE_SIZE;
 
   function loadSaved() {
     try { return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); }
@@ -632,6 +856,19 @@ INDEX_SEARCH_JS = """
   }
 
   let savedSet = loadSaved();
+
+  // 최근 본 글 렌더링
+  try {
+    const recents = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    const rBox = document.getElementById('recentHistory');
+    const rLinks = document.getElementById('recentLinks');
+    if (recents.length > 0 && rBox && rLinks) {
+      rLinks.innerHTML = recents.map(x =>
+        '<a href="posts/' + encodeURIComponent(x.slug) + '.html">' + x.title.replace(/</g, '&lt;') + '</a>'
+      ).join('');
+      rBox.classList.add('show');
+    }
+  } catch {}
 
   function syncBookmarkUI() {
     if (savedCountEl) savedCountEl.textContent = '(' + savedSet.size + ')';
@@ -645,11 +882,12 @@ INDEX_SEARCH_JS = """
     });
   }
 
-  function applyFilter() {
+  function applyFilter(resetPage) {
+    if (resetPage) visibleLimit = PAGE_SIZE;
     const q = (input.value || '').trim().toLowerCase();
     clearBtn.classList.toggle('show', q.length > 0 || activeTag !== '' || activeCat !== '');
-    let visible = 0;
 
+    const matched = [];
     cards.forEach(card => {
       const text = card.dataset.search || '';
       const tags = (card.dataset.tags || '').split('|').filter(Boolean);
@@ -658,19 +896,25 @@ INDEX_SEARCH_JS = """
       const matchQuery = !q || text.includes(q);
       const matchTag = !activeTag || tags.includes(activeTag);
       const matchCat = !activeCat || (activeCat === '__SAVED__' ? savedSet.has(slug) : cat === activeCat);
-      const show = matchQuery && matchTag && matchCat;
-      card.style.display = show ? '' : 'none';
-      if (show) visible++;
+      if (matchQuery && matchTag && matchCat) matched.push(card);
+      card.style.display = 'none';
     });
+
+    matched.slice(0, visibleLimit).forEach(c => c.style.display = '');
+    const remaining = matched.length - visibleLimit;
+    if (loadMoreBtn) {
+      loadMoreBtn.classList.toggle('show', remaining > 0);
+      if (remaining > 0) loadMoreBtn.textContent = '이전 글 더보기 (' + remaining + '건 남음)';
+    }
 
     if (q || activeTag || activeCat) {
       const catLabel = activeCat === '__SAVED__' ? '★ 찜한 글' : activeCat;
       const label = [catLabel, activeTag ? '#' + activeTag : '', q ? '"' + input.value.trim() + '"' : ''].filter(Boolean).join(' · ');
-      statusEl.textContent = label + ' 결과: ' + visible + '건 (전체 ' + cards.length + '건)';
+      statusEl.textContent = label + ' 결과: ' + matched.length + '건 (전체 ' + cards.length + '건)';
     } else {
-      statusEl.textContent = '전체 ' + cards.length + '개의 글이 카테고리별로 정리되어 있습니다.';
+      statusEl.textContent = '전체 ' + cards.length + '개의 실전 정보·꿀템 가이드가 정리되어 있습니다.';
     }
-    emptyEl.style.display = (cards.length > 0 && visible === 0) ? 'block' : 'none';
+    emptyEl.style.display = (cards.length > 0 && matched.length === 0) ? 'block' : 'none';
   }
 
   cards.forEach(card => {
@@ -682,7 +926,7 @@ INDEX_SEARCH_JS = """
       else savedSet.add(slug);
       saveSet(savedSet);
       syncBookmarkUI();
-      applyFilter();
+      applyFilter(false);
     });
   });
 
@@ -690,7 +934,7 @@ INDEX_SEARCH_JS = """
     tab.addEventListener('click', () => {
       activeCat = tab.dataset.cat || '';
       catTabs.forEach(t => t.classList.toggle('active', t === tab));
-      applyFilter();
+      applyFilter(true);
     });
   });
 
@@ -698,24 +942,85 @@ INDEX_SEARCH_JS = """
     chip.addEventListener('click', () => {
       activeTag = chip.dataset.tag || '';
       chips.forEach(c => c.classList.toggle('active', c === chip));
-      applyFilter();
+      applyFilter(true);
     });
   });
 
-  input.addEventListener('input', applyFilter);
+  input.addEventListener('input', () => applyFilter(true));
   clearBtn.addEventListener('click', () => {
     input.value = '';
     activeTag = '';
     activeCat = '';
     chips.forEach(c => c.classList.toggle('active', c.dataset.tag === ''));
     catTabs.forEach(t => t.classList.toggle('active', t.dataset.cat === ''));
-    applyFilter();
+    applyFilter(true);
     input.focus();
   });
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      visibleLimit += PAGE_SIZE;
+      applyFilter(false);
+    });
+  }
 
+  // 무료 실용 계산기 1: 할인·단가 계산기
+  function updateDiscountCalc() {
+    const price = parseFloat(document.getElementById('calcPrice')?.value || '0') || 0;
+    const rate = parseFloat(document.getElementById('calcRate')?.value || '0') || 0;
+    const qty = Math.max(1, parseFloat(document.getElementById('calcQty')?.value || '1') || 1);
+    const finalPrice = Math.max(0, Math.round(price * (1 - rate / 100)));
+    const saved = Math.max(0, Math.round(price - finalPrice));
+    const unit = Math.round(finalPrice / qty);
+    const out = document.getElementById('discountResult');
+    if (out) {
+      out.textContent = '최종가: ' + finalPrice.toLocaleString() + '원 (절약 ' + saved.toLocaleString() + '원 · 1개당 ' + unit.toLocaleString() + '원)';
+    }
+  }
+  ['calcPrice', 'calcRate', 'calcQty'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateDiscountCalc);
+  });
+
+  // 무료 실용 계산기 2: 시급 ↔ 월급 ↔ 연봉 환산기 (주 40시간·월 209시간 기준)
+  function updateWageCalc() {
+    const hourly = parseFloat(document.getElementById('calcHourly')?.value || '0') || 0;
+    const monthly = Math.round(hourly * 209);
+    const yearly = monthly * 12;
+    const out = document.getElementById('wageResult');
+    if (out) {
+      out.textContent = '예상 월급(주휴포함): 약 ' + monthly.toLocaleString() + '원 / 연봉 환산: 약 ' + yearly.toLocaleString() + '원';
+    }
+  }
+  document.getElementById('calcHourly')?.addEventListener('input', updateWageCalc);
+
+  updateDiscountCalc();
+  updateWageCalc();
   syncBookmarkUI();
-  applyFilter();
+  applyFilter(true);
 })();
+""".strip()
+
+
+UTILITY_TOOLS_HTML = """
+<details id="calc-panel" class="tools-box">
+  <summary>
+    <span>🧰 무료 실용 계산기 (할인·단가 계산 / 시급·월급·연봉 환산기)</span>
+    <span style="font-size:.82rem;font-weight:500;">클릭해서 열기 ▼</span>
+  </summary>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <h4>🛒 할인·1개당 가성비 계산기</h4>
+      <label>정가 (원)<input id="calcPrice" type="number" value="29900" min="0" step="100"></label>
+      <label>할인율 (%)<input id="calcRate" type="number" value="20" min="0" max="100"></label>
+      <label>묶음 수량 (개)<input id="calcQty" type="number" value="3" min="1"></label>
+      <div id="discountResult" class="tool-result"></div>
+    </div>
+    <div class="tool-card">
+      <h4>💼 시급 → 월급·연봉 즉시 환산기</h4>
+      <label>시급 (원, 주 40시간·월 209시간 기준)<input id="calcHourly" type="number" value="10300" min="0" step="100"></label>
+      <div id="wageResult" class="tool-result"></div>
+    </div>
+  </div>
+</details>
 """.strip()
 
 
@@ -729,11 +1034,10 @@ def rebuild_site_indexes(
 ) -> None:
     site_url_clean = site_url.rstrip("/")
 
-    # 1) 카테고리 탭 + 글 개수 자동 집계
     cat_counter: collections.Counter[str] = collections.Counter(p["category"] for p in posts)
     ordered_cats = [name for name, _ in CATEGORY_RULES if cat_counter.get(name, 0) > 0]
-    if cat_counter.get("트렌드·기타", 0) > 0:
-        ordered_cats.append("트렌드·기타")
+    if cat_counter.get("실시간·이슈", 0) > 0:
+        ordered_cats.append("실시간·이슈")
 
     cat_tabs_html = [
         f'<button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">({len(posts)})</span></button>'
@@ -747,13 +1051,12 @@ def rebuild_site_indexes(
         '<button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>'
     )
 
-    # 2) 인기 태그 상위 10개
     tag_counter: collections.Counter[str] = collections.Counter()
     for p in posts:
         for t in p["tags"]:
             if t.strip():
                 tag_counter[t.strip()] += 1
-    top_tags = [tag for tag, _ in tag_counter.most_common(10)]
+    top_tags = [tag for tag, _ in tag_counter.most_common(12)]
 
     chips_html = ['<button type="button" class="chip active" data-tag="">전체 태그</button>']
     for tag in top_tags:
@@ -761,7 +1064,6 @@ def rebuild_site_indexes(
             f'<button type="button" class="chip" data-tag="{html.escape(tag, quote=True)}">#{html.escape(tag)}</button>'
         )
 
-    # 3) 게시글 카드 목록
     cards = []
     for p in posts:
         tags_html = "".join(f'<span class="tag">#{html.escape(t)}</span>' for t in p["tags"])
@@ -791,7 +1093,7 @@ def rebuild_site_indexes(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(site_name)}</title>
-  <meta name="description" content="{html.escape(site_name)} - 매일 업데이트되는 카테고리별 꿀템 브리핑">
+  <meta name="description" content="{html.escape(site_name)} - 실시간 핫이슈, 가성비 꿀템, 직장인·자격증·지원금 실전 가이드">
   <style>{BASE_CSS}</style>
 </head>
 <body>
@@ -808,16 +1110,24 @@ def rebuild_site_indexes(
   <main class="wrap">
     <section class="search-panel" aria-label="게시글 검색">
       <div class="search-row">
-        <input id="searchInput" class="search-input" type="search" placeholder="키워드로 검색하세요 (예: 다이소, 편의점, 가성비, 패딩...)" autocomplete="off">
+        <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
         <button id="clearBtn" class="clear-btn" type="button">초기화</button>
       </div>
       <div class="filter-chips">{"".join(chips_html)}</div>
       <div id="searchStatus" class="search-status"></div>
     </section>
+    {UTILITY_TOOLS_HTML}
+    <section id="recentHistory" class="recent-box">
+      <div class="recent-title">👀 최근 본 글</div>
+      <div id="recentLinks" class="recent-links"></div>
+    </section>
     {home_banner}
     {curation_widget}
     <div id="postList">
       {"".join(cards) if cards else "<p>아직 발행된 글이 없습니다.</p>"}
+    </div>
+    <div class="load-more-wrap">
+      <button id="loadMoreBtn" class="load-more-btn" type="button">이전 글 더보기</button>
     </div>
     <div id="emptyState" class="empty-state">
       조건에 맞는 글이 없습니다. 다른 카테고리나 키워드를 선택해 보세요.
@@ -846,7 +1156,7 @@ def rebuild_site_indexes(
     (site_dir / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
     rss_items = []
-    for p in posts[:20]:
+    for p in posts[:30]:
         loc = f"{site_url_clean}/posts/{p['slug']}.html"
         rss_items.append(
             f"<item><title>{html.escape(p['title'])}</title>"
@@ -940,14 +1250,14 @@ def publish_to_wordpress(
 
 
 # =============================================================================
-# 7. 서버비 0원 GitHub Actions 자동 스케줄러 생성기
+# 7. 서버비 0원 GitHub Actions 자동 스케줄러 (하루 4회 × 3건 = 하루 12건)
 # =============================================================================
 GITHUB_WORKFLOW_YAML = """name: Daily Auto Revenue Publisher
 
 on:
   schedule:
-    # 매일 한국시간 오전 8시 (UTC 23:00) 자동 실행
-    - cron: "0 23 * * *"
+    # 매일 한국시간 오전 7시, 낮 12시, 오후 6시, 밤 10시 (UTC 22, 3, 9, 13시) 자동 실행
+    - cron: "0 22,3,9,13 * * *"
   workflow_dispatch:
 
 permissions:
@@ -975,16 +1285,16 @@ jobs:
           COUPANG_BANNER_HTML: ${{ secrets.COUPANG_BANNER_HTML }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SITE_NAME: "오늘의 품절·가성비 꿀템 브리핑"
+          SITE_NAME: "오늘의 품절·실전꿀팁 포털"
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python3 auto_revenue_bot.py --limit 2
+        run: python3 auto_revenue_bot.py --limit 3
 
       - name: Commit & Push generated site
         run: |
           git config user.name "auto-revenue-bot"
           git config user.email "bot@users.noreply.github.com"
           git add site data
-          git diff --staged --quiet || git commit -m "chore: auto-publish daily trend posts"
+          git diff --staged --quiet || git commit -m "chore: auto-publish multi-category posts"
           git push
 """
 
@@ -1001,13 +1311,13 @@ def init_github_actions(base_dir: Path) -> Path:
 # =============================================================================
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="트렌드 수집 → AI SEO 글 작성 → 수익화 배너 삽입 → 자동 발행 봇"
+        description="멀티 카테고리 트렌드 수집 → 심층 AI 가이드 작성 → 수익화 자동 발행 봇"
     )
     parser.add_argument(
         "--limit",
         type=int,
-        default=2,
-        help="한 번 실행 시 새로 발행할 최대 글 수 (기본값: 2)",
+        default=3,
+        help="한 번 실행 시 새로 발행할 최대 글 수 (기본값: 3)",
     )
     parser.add_argument(
         "--output-dir",
@@ -1029,7 +1339,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--init-github-actions",
         action="store_true",
-        help="GitHub Actions 매일 자동 실행 워크플로 파일(.github/workflows/auto_publish.yml) 생성",
+        help="GitHub Actions 하루 4회 자동 실행 워크플로 파일(.github/workflows/auto_publish.yml) 생성",
     )
     return parser.parse_args()
 
@@ -1042,7 +1352,7 @@ def main() -> int:
         print(f"[완료] GitHub Actions 자동화 파일 생성: {wf_path}")
         return 0
 
-    site_name = os.getenv("SITE_NAME", "오늘의 품절·가성비 꿀템 브리핑")
+    site_name = os.getenv("SITE_NAME", "오늘의 품절·실전꿀팁 포털")
     site_url = os.getenv("SITE_URL", "https://your-username.github.io/your-repo/site")
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     gemini_model = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODELS[0]).strip()
@@ -1128,7 +1438,7 @@ def main() -> int:
         except Exception as exc:
             print(f"[경고] 워드프레스 발행 실패: {exc}", file=sys.stderr)
 
-    all_posts = db.list_recent_posts(limit=500)
+    all_posts = db.list_recent_posts(limit=1000)
     rebuild_site_indexes(
         args.output_dir,
         all_posts,
