@@ -184,8 +184,9 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
 .ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
-.dynamic-banner-inner { display:block; width:100%; text-align:center; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:10px 0; background:#ffffff; border-radius:8px; padding:6px; }
-.dynamic-banner-inner iframe { max-width:100% !important; margin:0 auto; display:block; }
+.dynamic-banner-stage { position:relative; width:100%; overflow:hidden; margin:10px 0; background:#ffffff; border-radius:8px; text-align:center; }
+.dynamic-banner-inner { display:inline-block; transform-origin:top left; }
+.dynamic-banner-inner iframe { display:block; border:0; }
 .top-aff-strip { margin:14px 0 18px; padding:12px 15px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:11px; }
 .top-aff-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .top-aff-text { font-size:.9rem; font-weight:700; color:var(--text); }
@@ -193,6 +194,14 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .top-aff-btn:hover { background:var(--accent-hover); }
 .top-aff-ftc { margin-top:6px; font-size:.72rem; color:var(--muted); }
 .affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
+.extra-partners-box { margin:18px 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:14px; }
+.extra-partners-head { font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px; }
+.extra-partners-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
+.partner-mini-card { display:flex; flex-direction:column; gap:6px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:border-color .15s; }
+.partner-mini-card:hover { border-color:var(--accent); }
+.partner-mini-badge { align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--cat-bg); color:var(--cat-text); }
+.partner-mini-title { font-size:.88rem; font-weight:600; line-height:1.4; color:var(--text); }
+.partner-mini-cta { font-size:.8rem; font-weight:700; color:var(--accent); margin-top:auto; }
 .affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
 .cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
 .cta-btn:hover { background:var(--accent-hover); }
@@ -216,21 +225,21 @@ footer a { color:var(--muted); }</style>
         </div>
       </div>
       <nav class="cat-nav" aria-label="카테고리 메뉴">
-        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(45)</span></button><button type="button" class="cat-tab" data-cat="뷰티·헬스">뷰티·헬스<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="편의점·식품신상">편의점·식품신상<span class="cat-count">(1)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(18)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="경제·핫이슈">경제·핫이슈<span class="cat-count">(4)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(6)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
+        <button type="button" class="cat-tab active" data-cat="">전체<span class="cat-count">(49)</span></button><button type="button" class="cat-tab" data-cat="뷰티·헬스">뷰티·헬스<span class="cat-count">(2)</span></button><button type="button" class="cat-tab" data-cat="다이소·생활꿀템">다이소·생활꿀템<span class="cat-count">(9)</span></button><button type="button" class="cat-tab" data-cat="편의점·식품신상">편의점·식품신상<span class="cat-count">(1)</span></button><button type="button" class="cat-tab" data-cat="취업·자격증·지원금">취업·자격증·지원금<span class="cat-count">(20)</span></button><button type="button" class="cat-tab" data-cat="IT·AI실무">IT·AI실무<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="경제·핫이슈">경제·핫이슈<span class="cat-count">(5)</span></button><button type="button" class="cat-tab" data-cat="실시간·이슈">실시간·이슈<span class="cat-count">(7)</span></button><button type="button" class="cat-tab" data-cat="__SAVED__">★ 찜한 글<span id="savedCount" class="cat-count">(0)</span></button>
       </nav>
     </div>
   </header>
   <main class="wrap">
     <section class="featured-box" aria-label="오늘의 추천 가이드">
       <div class="featured-title">🔥 지금 가장 많이 찾는 최신 가이드</div>
-      <div class="featured-grid"><a class="featured-item" href="posts/20261208-165018-post-12408.html"><small>다이소·생활꿀템</small><span>[실전 정리] 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 - 경향신문</span></a><a class="featured-item" href="posts/20261208-164856-post-4268.html"><small>취업·자격증·지원금</small><span>소멸 일자 다가오는데 그대로 방치? 민생지원금 100% 뽕뽑는 조기 사용법</span></a><a class="featured-item" href="posts/20261208-164815-post-65297.html"><small>IT·AI실무</small><span>야근 지옥 탈출? 데센 코리아 AI 자동화 안 쓰면 매달 수백만 원 날린다</span></a></div>
+      <div class="featured-grid"><a class="featured-item" href="posts/20261208-225104-post-97432.html"><small>취업·자격증·지원금</small><span>일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대</span></a><a class="featured-item" href="posts/20261208-225055-post-48165.html"><small>실시간·이슈</small><span>내 차 찌그러지면 수백만 원 손해? 강원도 폭설 ‘습설’이 무서운 진짜 이유</span></a><a class="featured-item" href="posts/20261208-225044-post-83291.html"><small>경제·핫이슈</small><span>유엔서 날아온 옐로카드? 조희대 탄핵 폭풍에 대한민국 경제가 흔들린다</span></a></div>
     </section>
     <section class="search-panel" aria-label="게시글 검색">
       <div class="search-row">
         <input id="searchInput" class="search-input" type="search" placeholder="키워드 검색 (예: 다이소, 지원금, 자격증, 연말정산, 편의점...)" autocomplete="off">
         <button id="clearBtn" class="clear-btn" type="button">초기화</button>
       </div>
-      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="연말정산">#연말정산</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="세액공제">#세액공제</button><button type="button" class="chip" data-tag="생활꿀팁">#생활꿀팁</button><button type="button" class="chip" data-tag="실전정리">#실전정리</button><button type="button" class="chip" data-tag="업무자동화">#업무자동화</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="연금저축">#연금저축</button><button type="button" class="chip" data-tag="조희대">#조희대</button><button type="button" class="chip" data-tag="더불어민주당">#더불어민주당</button><button type="button" class="chip" data-tag="13월의월급">#13월의월급</button></div>
+      <div class="filter-chips"><button type="button" class="chip active" data-tag="">전체 태그</button><button type="button" class="chip" data-tag="연말정산">#연말정산</button><button type="button" class="chip" data-tag="대법원장탄핵">#대법원장탄핵</button><button type="button" class="chip" data-tag="조희대탄핵">#조희대탄핵</button><button type="button" class="chip" data-tag="가성비">#가성비</button><button type="button" class="chip" data-tag="세액공제">#세액공제</button><button type="button" class="chip" data-tag="사법부독립">#사법부독립</button><button type="button" class="chip" data-tag="생활꿀팁">#생활꿀팁</button><button type="button" class="chip" data-tag="실전정리">#실전정리</button><button type="button" class="chip" data-tag="업무자동화">#업무자동화</button><button type="button" class="chip" data-tag="정치리스크">#정치리스크</button><button type="button" class="chip" data-tag="연금저축">#연금저축</button><button type="button" class="chip" data-tag="조희대">#조희대</button></div>
       <div id="searchStatus" class="search-status"></div>
     </section>
     <details id="calc-panel" class="tools-box">
@@ -257,24 +266,126 @@ footer a { color:var(--muted); }</style>
       <div class="recent-title">👀 최근 본 글</div>
       <div id="recentLinks" class="recent-links"></div>
     </section>
-    <section class="dynamic-banner-box">
+    <section class="dynamic-banner-box" id="coupangDynamicBox">
       <div class="affiliate-badge">실시간 추천 상품</div>
-      <div class="dynamic-banner-inner"><script src="https://ads-partners.coupang.com/g.js"></script>
+      <div class="dynamic-banner-stage" id="coupangBannerStage">
+        <div class="dynamic-banner-inner" id="coupangBannerInner"><script src="https://ads-partners.coupang.com/g.js"></script>
 <script>
-	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":String(Math.min(680,Math.max(280,(window.innerWidth||360)-68))),"height":"140","tsource":""});
+	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
 </script></div>
+      </div>
       <p class="ftc-note">이 포스팅은 쿠팡 파트너스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
     </section>
+    <script>
+    (function(){
+      var box = document.getElementById('coupangDynamicBox');
+      var stage = document.getElementById('coupangBannerStage');
+      var inner = document.getElementById('coupangBannerInner');
+      if (!box || !stage || !inner) return;
+      function fitBanner(){
+        var ifr = inner.querySelector('iframe');
+        if (!ifr) return false;
+        var sw = stage.clientWidth || 320;
+        var iw = parseInt(ifr.getAttribute('width') || ifr.style.width || '680', 10) || 680;
+        var ih = parseInt(ifr.getAttribute('height') || ifr.style.height || '140', 10) || 140;
+        if (sw < iw) {
+          var scale = sw / iw;
+          inner.style.width = iw + 'px';
+          inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          inner.style.transformOrigin = 'top left';
+          stage.style.height = Math.ceil(ih * scale) + 'px';
+        } else {
+          inner.style.width = 'auto';
+          inner.style.transform = 'none';
+          stage.style.height = 'auto';
+        }
+        return true;
+      }
+      var tries = 0;
+      var timer = setInterval(function(){
+        tries++;
+        if (fitBanner() || tries > 20) {
+          clearInterval(timer);
+          if (!inner.querySelector('iframe')) { box.style.display = 'none'; }
+        }
+      }, 250);
+      window.addEventListener('resize', fitBanner);
+    })();
+    </script>
     <section class="curation-box" aria-label="실시간 인기 이슈 모아보기">
       <div class="curation-head">
         <span class="live-dot"></span>
         <strong>지금 뜨는 실시간 속보 · 핫이슈</strong>
         <span class="curation-sub">원문 출처 바로가기</span>
       </div>
-      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE84bTJublcwaGNDQ2VKSC1rNTduQWlXUlFuTFYtRmRfSU45c1hBTWxOU1JCVlNicWE0WWwxaDVhT0pReHMzTlNIS1hBOFMyMk9MNUtPYzl5MnptYUhCNWplSnZrMmRRdw?oc=5" target="_blank" rel="noopener noreferrer">다이소發, 초가성비 &#x27;다이클로&#x27; - 데일리메이커</a></li><li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1qZTg4YW9EWXktLW1HQmpyVUJpdHM2cFNDaFdSS2pQSXZrZHhWTEhnVFB0bUJWYnA2VTBaUVhzODB4em02Z0tyY0U4YlBHT1Y4X0FrbEE1RHJTZ0lqdDhvUFVBYlJzTlRJeUJyb0xR?oc=5" target="_blank" rel="noopener noreferrer">한결 쉬워지는 연말정산, 신청 방법은? - 전체 | 카드/한컷 | 멀티미디어 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBDX1NFZ2V4am1IQ0hNRmdwSFdpZFFJellvbmo3QVFma0thdTNkVVhSNW5DTE1XaGZoMVpCWDlkcXJLdzhINHB4Rm1heVg?oc=5" target="_blank" rel="noopener noreferrer">사회초년생 월급관리 금융강사 출강후기 | 청년청약·저축 - 브런치</a></li><li><a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE54TkpYSVB0R19uU25oWTlBd2ZUR0ZUZXh0VnFQYUNVaVpCMVRlemtaQjVHM2VtbXdySzRaSFFiVHZucEQtV0RoWnFoX01UeFdlSmFYcHpIeXNKa05XTnRHbjZQZkkwZmlBM3R1M9IBcEFVX3lxTE9makRTbGxPdjJ0MVBqS2JfZnFDQ2pRVXlhbXVZU2t2cDNsWUVkcnYydWZfc2NONEcweFRUSjJTLWwtT0xIMzVXOXJZVHRSbDR0RU9iRkctYXRQS3p4QjJzZmVaUnRjdnJlTE9tVko5aTY?oc=5" target="_blank" rel="noopener noreferrer">세이브택스 환급, 세금 누적 환급 지원 1300억원 넘겨 - 미디어스</a></li><li><a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE81OWo5SENlZnV3LTNPXzIxeWctVlM0c3cyS3JOSHlWb2xYUXFnVEpuYWN5Nk1rVEZyXzNXSFhiZTVOODQtUzBkcEJXbmQteE1Lb085cE90eUlTUQ?oc=5" target="_blank" rel="noopener noreferrer">[속보] 민주당 “조희대 대법원장 탄핵안, 내일 발의·이번주 처리”···김민석 “인용 확신에 기초” - 경향신문</a></li></ul>
+      <ul class="curation-list"><li><a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE84bTJublcwaGNDQ2VKSC1rNTduQWlXUlFuTFYtRmRfSU45c1hBTWxOU1JCVlNicWE0WWwxaDVhT0pReHMzTlNIS1hBOFMyMk9MNUtPYzl5MnptYUhCNWplSnZrMmRRdw?oc=5" target="_blank" rel="noopener noreferrer">다이소發, 초가성비 &#x27;다이클로&#x27; - 데일리메이커</a></li><li><a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1qZTg4YW9EWXktLW1HQmpyVUJpdHM2cFNDaFdSS2pQSXZrZHhWTEhnVFB0bUJWYnA2VTBaUVhzODB4em02Z0tyY0U4YlBHT1Y4X0FrbEE1RHJTZ0lqdDhvUFVBYlJzTlRJeUJyb0xR?oc=5" target="_blank" rel="noopener noreferrer">한결 쉬워지는 연말정산, 신청 방법은? - 전체 | 카드/한컷 | 멀티미디어 - 정책브리핑</a></li><li><a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFBKVTh5RDhxdk5Sa2FMWnpGYzFUUVE0MzRnMVRaWEJuaG9HM0kyb2tkVGNFbWxoMVd5X1RjVl9VMW9mTTY1eENHYTJ6TXRQYXZUZUpWVGVZc1lycVVDcWN3Y016YUxFVFkx?oc=5" target="_blank" rel="noopener noreferrer">[인터뷰] “파편화된 AI 툴, 한계 명확…‘AWS 퀵’으로 업무 완결 시대 연다” - 아이티데일리</a></li><li><a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTFBDX1NFZ2V4am1IQ0hNRmdwSFdpZFFJellvbmo3QVFma0thdTNkVVhSNW5DTE1XaGZoMVpCWDlkcXJLdzhINHB4Rm1heVg?oc=5" target="_blank" rel="noopener noreferrer">사회초년생 월급관리 금융강사 출강후기 | 청년청약·저축 - 브런치</a></li><li><a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE9Oc0VaY1dqQXh1RDNWaGdqQmZEb2tlZzQweFFJQTJESWpVMXlQWDI1OTd0eUhzbFEyRGhmOVJENno2UGJ6MHJfY0pwTkVqLXZFdjhVNlRPWkJsSmVObnJaalpyYXBDR0dRSE5n?oc=5" target="_blank" rel="noopener noreferrer">세이브택스 환급, 소상공인·프리랜서 세금 환급 지원 - 내외경제TV</a></li><li><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxOUkNYa2dzUVc2R2tKbmF3VWhicG9DTzI3WnpqUWJ3c21TWVRsZTJtMzlYMWV5cGFnbmhNMFZ2cGtQS0FyLWVsNjREZzVOcHhLSF9WVUo5QTRNQ2tmVWN6a3phV1poMkxVdVg1YnF4Vzg1YjMwSkd6eGNsZWJvb21wSUF3?oc=5" target="_blank" rel="noopener noreferrer">유엔 특별보고관, 민주당 ‘조희대 탄핵’에 공식 우려 성명…“사법부 위축될 것” - 한겨레</a></li></ul>
     </section>
     <div id="postList">
-      <section class="post-card" data-slug="20261208-165018-post-12408" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [실전 정리] 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 - 경향신문 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 경향신문 트럼프 “셧다운 땐 한국도 영향”···미 국방부, 실제 유럽 주둔 미군 철수 준비 착수 경향신문 트럼프 “셧다운, 한국·일본에도 영향”… 전문가 생활꿀팁 가성비 실전정리" data-tags="생활꿀팁|가성비|실전정리">
+      <section class="post-card" data-slug="20261208-225104-post-97432" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대 기업 채용 비리와 고위공직자 경력 검증 논란 집중 분석! 일반 직장인과 정치인의 학력·경력 기준 차이와 법적 쟁점을 낱낱이 파헤칩니다. 경력사기 이력서검증 고위공직자검증 채용비리 노동법해고" data-tags="경력사기|이력서검증|고위공직자검증|채용비리|노동법해고">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-225104-post-97432.html">
+                  <img class="card-thumb" src="images/20261208-225104-post-97432.svg" alt="일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-225104-post-97432.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">취업·자격증·지원금</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-225104-post-97432.html" style="text-decoration:none;color:inherit;">일반 사원은 이력서 한 줄만 속여도 즉시 해고? 고위직엔 &#x27;눈감아주는&#x27; 씁쓸한 이중잣대</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">기업 채용 비리와 고위공직자 경력 검증 논란 집중 분석! 일반 직장인과 정치인의 학력·경력 기준 차이와 법적 쟁점을 낱낱이 파헤칩니다.</p>
+                  <div class="tags"><span class="tag">#경력사기</span><span class="tag">#이력서검증</span><span class="tag">#고위공직자검증</span><span class="tag">#채용비리</span><span class="tag">#노동법해고</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-225055-post-48165" data-category="실시간·이슈" data-search="실시간·이슈 내 차 찌그러지면 수백만 원 손해? 강원도 폭설 ‘습설’이 무서운 진짜 이유 초겨울 강원 산지 최대 70cm 폭설! 일반 눈보다 2배 이상 무거운 &#x27;습설&#x27;의 위험성과 차량·건축물 피해를 막는 실전 대응법을 대공개합니다. 강원도폭설 습설주의 대설주의보 차량관리 기상재난대응" data-tags="강원도폭설|습설주의|대설주의보|차량관리|기상재난대응">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-225055-post-48165.html">
+                  <img class="card-thumb" src="images/20261208-225055-post-48165.svg" alt="내 차 찌그러지면 수백만 원 손해? 강원도 폭설 ‘습설’이 무서운 진짜 이유" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-225055-post-48165.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">실시간·이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-225055-post-48165.html" style="text-decoration:none;color:inherit;">내 차 찌그러지면 수백만 원 손해? 강원도 폭설 ‘습설’이 무서운 진짜 이유</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 6분 읽기</div>
+                  <p style="margin:0;">초겨울 강원 산지 최대 70cm 폭설! 일반 눈보다 2배 이상 무거운 &#x27;습설&#x27;의 위험성과 차량·건축물 피해를 막는 실전 대응법을 대공개합니다.</p>
+                  <div class="tags"><span class="tag">#강원도폭설</span><span class="tag">#습설주의</span><span class="tag">#대설주의보</span><span class="tag">#차량관리</span><span class="tag">#기상재난대응</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-225044-post-83291" data-category="경제·핫이슈" data-search="경제·핫이슈 유엔서 날아온 옐로카드? 조희대 탄핵 폭풍에 대한민국 경제가 흔들린다 더불어민주당의 조희대 대법원장 탄핵 추진에 유엔 특별보고관이 공식 우려 성명을 발표했습니다. 사법부 독립 훼손이 불러올 국가 신인도 추락과 실물 경제 파장을 단번에 분석합니다. 조희대탄핵 유엔성명 사법부독립 국가신인도 정치리스크" data-tags="조희대탄핵|유엔성명|사법부독립|국가신인도|정치리스크">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-225044-post-83291.html">
+                  <img class="card-thumb" src="images/20261208-225044-post-83291.svg" alt="유엔서 날아온 옐로카드? 조희대 탄핵 폭풍에 대한민국 경제가 흔들린다" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-225044-post-83291.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">경제·핫이슈</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-225044-post-83291.html" style="text-decoration:none;color:inherit;">유엔서 날아온 옐로카드? 조희대 탄핵 폭풍에 대한민국 경제가 흔들린다</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 5분 읽기</div>
+                  <p style="margin:0;">더불어민주당의 조희대 대법원장 탄핵 추진에 유엔 특별보고관이 공식 우려 성명을 발표했습니다. 사법부 독립 훼손이 불러올 국가 신인도 추락과 실물 경제 파장을 단번에 분석합니다.</p>
+                  <div class="tags"><span class="tag">#조희대탄핵</span><span class="tag">#유엔성명</span><span class="tag">#사법부독립</span><span class="tag">#국가신인도</span><span class="tag">#정치리스크</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-225036-post-61698" data-category="취업·자격증·지원금" data-search="취업·자격증·지원금 내 통장에 국세청 숨은 돈이? 프리랜서·소상공인 세금 환급 놓치면 수백만 원 손해 소상공인과 프리랜서를 위한 세이브택스 환급 서비스의 핵심 원리와 신청 자격, 숨은 함정까지 10년 차 세무 컨설턴트가 완벽 분석합니다. 세이브택스 세금환급 소상공인 프리랜서 종합소득세" data-tags="세이브택스|세금환급|소상공인|프리랜서|종합소득세">
+              <div class="post-card-grid">
+                <a class="card-thumb-link" href="posts/20261208-225036-post-61698.html">
+                  <img class="card-thumb" src="images/20261208-225036-post-61698.svg" alt="내 통장에 국세청 숨은 돈이? 프리랜서·소상공인 세금 환급 놓치면 수백만 원 손해" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-225036-post-61698.svg';">
+                </a>
+                <div>
+                  <div class="card-top">
+                    <span class="cat-badge">취업·자격증·지원금</span>
+                    <button type="button" class="bookmark-btn">☆ 찜하기</button>
+                  </div>
+                  <h2><a href="posts/20261208-225036-post-61698.html" style="text-decoration:none;color:inherit;">내 통장에 국세청 숨은 돈이? 프리랜서·소상공인 세금 환급 놓치면 수백만 원 손해</a></h2>
+                  <div class="meta">2026-12-08 · ⏱ 약 6분 읽기</div>
+                  <p style="margin:0;">소상공인과 프리랜서를 위한 세이브택스 환급 서비스의 핵심 원리와 신청 자격, 숨은 함정까지 10년 차 세무 컨설턴트가 완벽 분석합니다.</p>
+                  <div class="tags"><span class="tag">#세이브택스</span><span class="tag">#세금환급</span><span class="tag">#소상공인</span><span class="tag">#프리랜서</span><span class="tag">#종합소득세</span></div>
+                </div>
+              </div>
+            </section><section class="post-card" data-slug="20261208-165018-post-12408" data-category="다이소·생활꿀템" data-search="다이소·생활꿀템 [실전 정리] 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 - 경향신문 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 경향신문 트럼프 “셧다운 땐 한국도 영향”···미 국방부, 실제 유럽 주둔 미군 철수 준비 착수 경향신문 트럼프 “셧다운, 한국·일본에도 영향”… 전문가 생활꿀팁 가성비 실전정리" data-tags="생활꿀팁|가성비|실전정리">
               <div class="post-card-grid">
                 <a class="card-thumb-link" href="posts/20261208-165018-post-12408.html">
                   <img class="card-thumb" src="https://live.staticflickr.com/7511/27570026064_ae46e0f8ab_b.jpg" alt="[실전 정리] 트럼프 “셧다운 땐 한국도 영향”…유럽 주둔 미군은 철수 준비 - 경향신문" loading="lazy" onerror="this.onerror=null;this.src='images/20261208-165018-post-12408.svg';">
