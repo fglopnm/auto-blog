@@ -27,6 +27,7 @@ jobs:
           ADSENSE_SLOT_ID: ${{ secrets.ADSENSE_SLOT_ID }}
           AFFILIATE_LINK: ${{ secrets.AFFILIATE_LINK }}
           AFFILIATE_TITLE: ${{ secrets.AFFILIATE_TITLE }}
+          COUPANG_BANNER_HTML: ${{ secrets.COUPANG_BANNER_HTML }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SITE_NAME: "데일리 트렌드 브리핑"
