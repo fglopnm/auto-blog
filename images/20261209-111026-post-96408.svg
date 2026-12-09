@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#bg)"/>
+  <circle cx="1070" cy="110" r="210" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="980" cy="540" r="160" fill="#ffffff" fill-opacity="0.06"/>
+  <rect x="72" y="76" width="280" height="52" rx="26" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="100" y="111" fill="#ffffff" font-size="24" font-weight="700"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">💼 취업·자격증·지원금</text>
+  <text x="72" y="218" fill="#ffffff" font-size="44" font-weight="800" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">주식 손실을 세금으로 메워준다?</text><text x="72" y="280" fill="#ffffff" font-size="44" font-weight="800" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">&#x27;공적기금 투입&#x27; 논란의 진실과</text><text x="72" y="342" fill="#ffffff" font-size="44" font-weight="800" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">팩트체크</text>
+  <text x="72" y="485" fill="#e2e8f0" font-size="24" font-weight="500"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">#주식손실보전  #공적기금  #금융정책</text>
+  <line x1="72" y1="528" x2="1128" y2="528" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="72" y="572" fill="#f8fafc" font-size="22" font-weight="600"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">오늘의 품절·실전꿀팁 포털</text>
+</svg>
