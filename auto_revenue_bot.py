@@ -858,9 +858,13 @@ def build_adsense_block(client_id: str, slot_id: str) -> str:
     """.strip()
 
 
-def build_coupang_dynamic_banner(banner_html: str) -> str:
+def build_coupang_dynamic_banner(
+    banner_html: str,
+    fallback_link: str = "",
+) -> str:
     if not banner_html:
         return ""
+    fallback_js = json.dumps(fallback_link.strip(), ensure_ascii=False)
     return f"""
     <section class="dynamic-banner-box" id="coupangDynamicBox">
       <div class="affiliate-badge">실시간 추천 상품</div>
@@ -874,32 +878,62 @@ def build_coupang_dynamic_banner(banner_html: str) -> str:
       var box = document.getElementById('coupangDynamicBox');
       var stage = document.getElementById('coupangBannerStage');
       var inner = document.getElementById('coupangBannerInner');
+      var fallbackUrl = {fallback_js};
       if (!box || !stage || !inner) return;
+      function showFallback(){{
+        if (fallbackUrl) {{
+          stage.style.height = 'auto';
+          stage.style.background = 'transparent';
+          stage.innerHTML = '<div class="dynamic-banner-fallback">'
+            + '<p style="margin:0 0 10px;font-size:.92rem;font-weight:700;color:var(--text);">🔥 지금 쿠팡에서 인기 많은 실시간 특가 · 로켓배송 상품 모아보기</p>'
+            + '<a class="affiliate-btn" href="' + fallbackUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer sponsored">쿠팡 실시간 특가 확인하기 →</a>'
+            + '</div>';
+        }} else {{
+          box.style.display = 'none';
+        }}
+      }}
       function fitBanner(){{
         var ifr = inner.querySelector('iframe');
         if (!ifr) return false;
-        var sw = stage.clientWidth || 320;
-        var iw = parseInt(ifr.getAttribute('width') || ifr.style.width || '680', 10) || 680;
-        var ih = parseInt(ifr.getAttribute('height') || ifr.style.height || '140', 10) || 140;
+        var sw = stage.clientWidth || box.clientWidth || 320;
+        var rawW = String(ifr.getAttribute('width') || ifr.style.width || '').trim();
+        var rawH = String(ifr.getAttribute('height') || ifr.style.height || '').trim();
+        if (rawW.indexOf('%') !== -1) {{
+          inner.style.width = '100%';
+          inner.style.margin = '0 auto';
+          inner.style.transform = 'none';
+          stage.style.height = 'auto';
+          return true;
+        }}
+        var iw = /^\d+(px)?$/i.test(rawW) ? parseInt(rawW, 10) : (ifr.offsetWidth > 150 ? ifr.offsetWidth : 680);
+        var ih = /^\d+(px)?$/i.test(rawH) ? parseInt(rawH, 10) : (ifr.offsetHeight > 40 ? ifr.offsetHeight : 140);
         if (sw < iw) {{
           var scale = sw / iw;
           inner.style.width = iw + 'px';
+          inner.style.margin = '0';
           inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
           inner.style.transformOrigin = 'top left';
           stage.style.height = Math.ceil(ih * scale) + 'px';
         }} else {{
-          inner.style.width = 'auto';
+          inner.style.width = iw + 'px';
+          inner.style.margin = '0 auto';
           inner.style.transform = 'none';
           stage.style.height = 'auto';
         }}
         return true;
       }}
+      if (typeof MutationObserver !== 'undefined') {{
+        var obs = new MutationObserver(function(){{ fitBanner(); }});
+        obs.observe(inner, {{ childList: true, subtree: true }});
+      }}
       var tries = 0;
       var timer = setInterval(function(){{
         tries++;
-        if (fitBanner() || tries > 20) {{
+        if (fitBanner()) {{
           clearInterval(timer);
-          if (!inner.querySelector('iframe')) {{ box.style.display = 'none'; }}
+        }} else if (tries > 30) {{
+          clearInterval(timer);
+          showFallback();
         }}
       }}, 250);
       window.addEventListener('resize', fitBanner);
@@ -1512,7 +1546,8 @@ h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); p
 .ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
 .dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
 .dynamic-banner-stage { position:relative; width:100%; overflow:hidden; margin:10px 0; background:#ffffff; border-radius:8px; text-align:center; }
-.dynamic-banner-inner { display:inline-block; transform-origin:top left; }
+.dynamic-banner-inner { display:block; margin:0 auto; transform-origin:top left; }
+.dynamic-banner-fallback { padding:16px 12px; background:var(--aff-bg); border-radius:10px; text-align:center; }
 .dynamic-banner-inner iframe { display:block; border:0; }
 .top-aff-strip { margin:14px 0 18px; padding:12px 15px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:11px; }
 .top-aff-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
@@ -1901,7 +1936,7 @@ def render_post_html(
         )
 
     top_ad = build_adsense_block(adsense_client, adsense_slot)
-    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html, fallback_link=affiliate_link)
     eff_aff = resolved_aff or resolve_affiliate_for_category(
         category, affiliate_link, affiliate_title
     )
@@ -2398,6 +2433,7 @@ def rebuild_site_indexes(
     coupang_banner_html: str = "",
     curated_items: list[NewsItem] | None = None,
     contact_email: str = "",
+    affiliate_link: str = "",
 ) -> None:
     site_url_clean = site_url.rstrip("/")
     images_dir = site_dir / "images"
@@ -2474,7 +2510,7 @@ def rebuild_site_indexes(
         )
 
     featured_html = build_featured_box(posts)
-    home_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    home_banner = build_coupang_dynamic_banner(coupang_banner_html, fallback_link=affiliate_link)
     curation_widget = build_live_curation_widget(curated_items or [])
     website_json_ld = json.dumps(
         {
@@ -2636,7 +2672,7 @@ def publish_to_wordpress(
     if not (wp_url and wp_user and wp_app_password):
         return
     endpoint = f"{wp_url.rstrip('/')}/wp-json/wp/v2/posts"
-    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html)
+    dynamic_banner = build_coupang_dynamic_banner(coupang_banner_html, fallback_link=affiliate_link)
     aff_card = build_affiliate_card(
         affiliate_link,
         affiliate_title,
@@ -2928,6 +2964,7 @@ def main() -> int:
         coupang_banner_html=coupang_banner_html,
         curated_items=items,
         contact_email=contact_email,
+        affiliate_link=affiliate_link,
     )
     print(f"[완료] 신규 {published_count}건 발행 / 전체 인덱스 {len(all_posts)}건 업데이트 완료")
     print(f"[미리보기] {(args.output_dir / 'index.html').resolve()}")
