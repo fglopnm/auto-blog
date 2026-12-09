@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>그림 1장 넣자 5분 만에 게임 뚝딱? 구글 &#x27;필로포트&#x27; 공개에 인디 개발사 비상 | 오늘의 품절·실전꿀팁 포털</title>
+  <meta name="description" content="구글이 컨셉 아트 1장만으로 플레이 가능한 게임 구조를 자동 생성하는 AI 툴 &#x27;필로포트&#x27;를 공개했습니다. 게임 개발 비용 90% 절감 가능성과 실무 적용 절차, 한계점까지 전문가 시각으로 심층 분석합니다.">
+  <link rel="canonical" href="https://dailykkultip.com/posts/20261209-161125-post-58859.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="그림 1장 넣자 5분 만에 게임 뚝딱? 구글 &#x27;필로포트&#x27; 공개에 인디 개발사 비상">
+  <meta property="og:description" content="구글이 컨셉 아트 1장만으로 플레이 가능한 게임 구조를 자동 생성하는 AI 툴 &#x27;필로포트&#x27;를 공개했습니다. 게임 개발 비용 90% 절감 가능성과 실무 적용 절차, 한계점까지 전문가 시각으로 심층 분석합니다.">
+  <meta property="og:url" content="https://dailykkultip.com/posts/20261209-161125-post-58859.html">
+  <meta property="og:image" content="https://dailykkultip.com/images/20261209-161125-post-58859.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "그림 1장 넣자 5분 만에 게임 뚝딱? 구글 '필로포트' 공개에 인디 개발사 비상", "description": "구글이 컨셉 아트 1장만으로 플레이 가능한 게임 구조를 자동 생성하는 AI 툴 '필로포트'를 공개했습니다. 게임 개발 비용 90% 절감 가능성과 실무 적용 절차, 한계점까지 전문가 시각으로 심층 분석합니다.", "image": ["https://dailykkultip.com/images/20261209-161125-post-58859.svg"], "datePublished": "2026-12-09T16:11:25+00:00", "dateModified": "2026-12-09T16:11:25+00:00", "author": {"@type": "Organization", "name": "오늘의 품절·실전꿀팁 포털"}, "publisher": {"@type": "Organization", "name": "오늘의 품절·실전꿀팁 포털"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://dailykkultip.com/posts/20261209-161125-post-58859.html"}}</script>
+  <script>(function() {
+  try {
+    var saved = localStorage.getItem('auto_blog_theme_v1');
+    var preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && preferDark)) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+})();</script>
+  <style>:root {
+  --bg:#f8fafc; --card:#ffffff; --card-alt:#f8fafc; --text:#0f172a; --muted:#475569;
+  --accent:#2563eb; --accent-hover:#1d4ed8; --border:#e2e8f0; --input-bg:#ffffff;
+  --input-border:#cbd5e1; --chip-bg:#f8fafc; --chip-text:#334155;
+  --tag-bg:#eff6ff; --tag-text:#1d4ed8; --cat-bg:#e0e7ff; --cat-text:#3730a3;
+  --tldr-bg:#f0f9ff; --tldr-border:#bae6fd; --tldr-title:#0369a1;
+  --chk-bg:#f0fdf4; --chk-border:#bbf7d0; --chk-title:#166534;
+  --tool-bg:linear-gradient(135deg,#f8fafc,#eff6ff); --tool-border:#bfdbfe;
+  --aff-bg:linear-gradient(135deg,#eff6ff,#f8fafc); --aff-border:#bfdbfe;
+  --header-bg:#0f172a; --table-th:#f1f5f9;
+}
+html[data-theme="dark"] {
+  --bg:#0b1120; --card:#111827; --card-alt:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+  --accent:#3b82f6; --accent-hover:#60a5fa; --border:#1f2937; --input-bg:#0f172a;
+  --input-border:#334155; --chip-bg:#1e293b; --chip-text:#cbd5e1;
+  --tag-bg:#1e3a8a; --tag-text:#bfdbfe; --cat-bg:#312e81; --cat-text:#c7d2fe;
+  --tldr-bg:#0c2239; --tldr-border:#1d4ed8; --tldr-title:#7dd3fc;
+  --chk-bg:#052e16; --chk-border:#166534; --chk-title:#86efac;
+  --tool-bg:linear-gradient(135deg,#111827,#172554); --tool-border:#1e40af;
+  --aff-bg:linear-gradient(135deg,#172554,#111827); --aff-border:#1d4ed8;
+  --header-bg:#020617; --table-th:#1e293b;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.8; transition:background .2s,color .2s; }
+.progress-bar { position:fixed; top:0; left:0; width:0%; height:4px; background:linear-gradient(90deg,#2563eb,#06b6d4); z-index:999; transition:width .1s linear; }
+header { background:var(--header-bg); color:#fff; padding:20px 16px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.wrap { max-width:860px; margin:0 auto; padding:0 16px; }
+header .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:16px; }
+header .header-actions { display:flex; align-items:center; gap:8px; }
+header a { color:#fff; text-decoration:none; font-weight:700; font-size:1.22rem; }
+header .home-pill, .theme-btn { font-size:.84rem; font-weight:600; background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.18); padding:6px 12px; border-radius:999px; cursor:pointer; transition:.15s; }
+header .home-pill:hover, .theme-btn:hover { background:rgba(255,255,255,.24); }
+.cat-nav { display:flex; gap:6px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+.cat-nav::-webkit-scrollbar { display:none; }
+.cat-tab { border:none; background:rgba(255,255,255,.1); color:#e2e8f0; padding:7px 14px; border-radius:999px; font-size:.86rem; cursor:pointer; white-space:nowrap; transition:.15s; }
+.cat-tab:hover { background:rgba(255,255,255,.2); color:#fff; }
+.cat-tab.active { background:var(--accent); color:#fff; font-weight:700; }
+.cat-count { opacity:.82; font-size:.78rem; margin-left:4px; }
+main { padding:24px 0 64px; }
+article, .post-card, .search-panel, .related-box, .curation-box, .tools-box, .recent-box, .featured-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px rgba(15,23,42,.05); }
+.post-card { transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
+.post-card:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(15,23,42,.08); border-color:var(--accent); }
+.post-card-grid { display:grid; grid-template-columns:215px 1fr; gap:18px; align-items:start; }
+.card-thumb-link { display:block; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--card-alt); aspect-ratio:16/10; }
+.card-thumb { width:100%; height:100%; object-fit:cover; display:block; transition:transform .25s ease; }
+.card-thumb-link:hover .card-thumb { transform:scale(1.03); }
+@media (max-width: 640px) { .post-card-grid { grid-template-columns:1fr; gap:12px; } }
+.post-hero { margin:16px 0 18px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:var(--card-alt); }
+.post-hero img { width:100%; max-height:420px; object-fit:cover; display:block; }
+.post-hero figcaption { padding:8px 12px; font-size:.78rem; color:var(--muted); background:var(--card-alt); border-top:1px solid var(--border); }
+.featured-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.featured-title { font-size:.92rem; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.featured-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; }
+.featured-item { display:block; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:11px 13px; text-decoration:none; color:var(--text); transition:.15s; }
+.featured-item:hover { border-color:var(--accent); color:var(--accent); }
+.featured-item small { display:block; font-size:.74rem; color:var(--accent); font-weight:700; margin-bottom:4px; }
+.featured-item span { font-size:.88rem; font-weight:600; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.search-panel { padding:16px 20px; }
+.search-row { display:flex; gap:8px; align-items:center; }
+.search-input { flex:1; padding:11px 14px; font-size:.98rem; border:1.5px solid var(--input-border); border-radius:10px; outline:none; background:var(--input-bg); color:var(--text); }
+.search-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.2); }
+.clear-btn { padding:10px 14px; border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:10px; font-size:.88rem; cursor:pointer; display:none; }
+.clear-btn.show { display:inline-block; }
+.filter-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); font-size:.8rem; padding:4px 11px; border-radius:999px; cursor:pointer; transition:.15s; }
+.chip:hover { border-color:var(--accent); color:var(--accent); }
+.chip.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+.search-status { margin-top:10px; font-size:.85rem; color:var(--muted); }
+.empty-state { text-align:center; padding:36px 20px; color:var(--muted); background:var(--card); border:1px dashed var(--input-border); border-radius:14px; display:none; }
+.tools-box { padding:16px 20px; background:var(--tool-bg); border-color:var(--tool-border); }
+.tools-box summary { cursor:pointer; font-weight:700; font-size:.96rem; color:var(--text); list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.tools-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+.tool-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.tool-card h4 { margin:0 0 10px; font-size:.95rem; color:var(--text); }
+.tool-card label { display:block; font-size:.8rem; color:var(--muted); margin-top:6px; }
+.tool-card input { width:100%; padding:8px 10px; border:1px solid var(--input-border); border-radius:8px; margin-top:3px; font-size:.92rem; background:var(--input-bg); color:var(--text); }
+.tool-result { margin-top:10px; padding:10px; background:var(--tag-bg); border-radius:8px; font-size:.86rem; color:var(--tag-text); font-weight:600; line-height:1.5; }
+.recent-box { padding:14px 18px; display:none; }
+.recent-box.show { display:block; }
+.recent-title { font-size:.88rem; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.recent-links { display:flex; gap:8px; flex-wrap:wrap; }
+.recent-links a { font-size:.82rem; background:var(--chip-bg); color:var(--chip-text); text-decoration:none; padding:5px 10px; border-radius:8px; max-width:260px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border:1px solid var(--border); }
+.recent-links a:hover { border-color:var(--accent); color:var(--accent); }
+.curation-box { padding:16px 20px; }
+.curation-head { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:.95rem; }
+.live-dot { width:8px; height:8px; border-radius:50%; background:#ef4444; display:inline-block; }
+.curation-sub { margin-left:auto; font-size:.78rem; color:var(--muted); }
+.curation-list { list-style:none; margin:0; padding:0; display:grid; gap:7px; }
+.curation-list a { color:var(--text); text-decoration:none; font-size:.9rem; display:block; padding:4px 0; border-bottom:1px dashed var(--border); opacity:.9; }
+.curation-list li:last-child a { border-bottom:none; }
+.curation-list a:hover { color:var(--accent); opacity:1; }
+.card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.cat-badge { display:inline-block; background:var(--cat-bg); color:var(--cat-text); font-size:.76rem; font-weight:700; padding:3px 9px; border-radius:6px; }
+.bookmark-btn { border:1px solid var(--input-border); background:var(--card); color:var(--muted); border-radius:8px; padding:4px 10px; font-size:.8rem; cursor:pointer; }
+.bookmark-btn.saved { background:#fef3c7; border-color:#f59e0b; color:#b45309; font-weight:700; }
+.font-controls { display:inline-flex; gap:6px; align-items:center; }
+.font-btn { border:1px solid var(--input-border); background:var(--chip-bg); color:var(--chip-text); border-radius:8px; padding:4px 10px; font-size:.8rem; font-weight:600; cursor:pointer; }
+.font-btn:hover { border-color:var(--accent); color:var(--accent); }
+.tldr-box { background:var(--tldr-bg); border:1px solid var(--tldr-border); border-radius:12px; padding:16px 18px; margin:18px 0; }
+.tldr-title { font-weight:700; color:var(--tldr-title); font-size:.94rem; margin-bottom:6px; }
+.tldr-box ul { margin:0; padding-left:18px; }
+.toc-box { background:var(--card-alt); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin:16px 0 22px; }
+.toc-title { font-weight:700; font-size:.92rem; margin-bottom:8px; }
+.toc-box ol { margin:0; padding-left:20px; }
+.toc-box a { color:var(--text); text-decoration:none; font-size:.9rem; opacity:.9; }
+.toc-box a:hover { color:var(--accent); text-decoration:underline; opacity:1; }
+.content { font-size:var(--post-font-size, 1rem); }
+.content table { width:100%; border-collapse:collapse; margin:18px 0; font-size:.92rem; overflow:hidden; border-radius:10px; border:1px solid var(--border); display:block; overflow-x:auto; }
+.content th { background:var(--table-th); text-align:left; padding:10px 12px; font-weight:700; border-bottom:1px solid var(--border); white-space:nowrap; }
+.content td { padding:10px 12px; border-bottom:1px solid var(--border); }
+.check-box { background:var(--chk-bg); border:1px solid var(--chk-border); border-radius:12px; padding:16px 18px; margin:24px 0; }
+.check-title { font-weight:700; color:var(--chk-title); font-size:.96rem; margin-bottom:10px; }
+.check-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.check-list label { display:flex; align-items:flex-start; gap:9px; cursor:pointer; font-size:.92rem; }
+.check-list input[type="checkbox"] { margin-top:4px; transform:scale(1.15); accent-color:#16a34a; }
+.check-list label.done span { text-decoration:line-through; color:var(--muted); }
+.mid-related-box { margin:22px 0; padding:15px 18px; background:var(--tldr-bg); border-left:4px solid var(--accent); border-radius:10px; }
+.mid-related-title { font-size:.86rem; font-weight:800; color:var(--tldr-title); margin-bottom:8px; }
+.mid-related-list { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.mid-related-list a { color:var(--text); text-decoration:none; font-size:.9rem; font-weight:600; display:block; }
+.mid-related-list a:hover { color:var(--accent); text-decoration:underline; }
+.quiz-box { background:var(--card-alt); border:1px solid var(--tool-border); border-radius:12px; padding:18px; margin:22px 0; }
+.quiz-title { font-weight:800; font-size:.96rem; margin-bottom:10px; color:var(--text); }
+.quiz-items { display:grid; gap:8px; }
+.quiz-item { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; cursor:pointer; font-size:.9rem; text-align:left; color:var(--text); transition:.15s; }
+.quiz-item:hover { border-color:var(--accent); }
+.quiz-item.active { background:var(--tag-bg); border-color:var(--accent); color:var(--tag-text); font-weight:700; }
+.quiz-result { margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--tag-bg); color:var(--tag-text); font-size:.88rem; font-weight:700; line-height:1.5; }
+.reaction-box { margin:20px 0 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; text-align:center; }
+.reaction-title { font-size:.9rem; font-weight:700; margin-bottom:10px; color:var(--text); }
+.reaction-btns { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; }
+.react-btn { border:1px solid var(--input-border); background:var(--card); color:var(--text); padding:8px 14px; border-radius:999px; font-size:.86rem; font-weight:600; cursor:pointer; transition:.15s; }
+.react-btn:hover { border-color:var(--accent); transform:translateY(-1px); }
+.react-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+.reaction-msg { margin-top:8px; font-size:.82rem; color:var(--muted); min-height:1.2em; }
+.floating-next { position:fixed; left:20px; bottom:24px; max-width:300px; background:var(--card); border:1.5px solid var(--accent); border-radius:12px; padding:12px 14px; box-shadow:0 10px 26px rgba(15,23,42,.22); z-index:985; opacity:0; transform:translateY(16px); pointer-events:none; transition:opacity .25s, transform .25s; }
+.floating-next.show { opacity:1; transform:translateY(0); pointer-events:auto; }
+.floating-next-head { display:flex; align-items:center; justify-content:space-between; font-size:.76rem; font-weight:800; color:var(--accent); margin-bottom:4px; }
+.floating-close { background:none; border:none; color:var(--muted); cursor:pointer; font-size:1rem; line-height:1; padding:0 2px; }
+.floating-next a { color:var(--text); text-decoration:none; font-size:.88rem; font-weight:700; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.floating-next a:hover { color:var(--accent); }
+.share-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:20px 0 0; padding:14px 16px; background:var(--card-alt); border:1px solid var(--border); border-radius:12px; }
+.share-btn { background:var(--accent); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:.88rem; font-weight:700; cursor:pointer; transition:.15s; }
+.share-btn:hover { background:var(--accent-hover); }
+.post-nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:18px; }
+.post-nav a { display:block; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; text-decoration:none; color:var(--text); transition:.15s; }
+.post-nav a:hover { border-color:var(--accent); color:var(--accent); }
+.post-nav small { display:block; font-size:.76rem; color:var(--muted); margin-bottom:4px; }
+.post-nav strong { font-size:.92rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pagination-bar { display:none; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; margin:20px 0 26px; }
+.pagination-bar.show { display:flex; }
+.page-btn { min-width:38px; height:38px; padding:0 12px; border:1px solid var(--input-border); background:var(--card); color:var(--text); border-radius:9px; font-size:.9rem; font-weight:600; cursor:pointer; transition:.15s; }
+.page-btn:hover:not(:disabled) { border-color:var(--accent); color:var(--accent); }
+.page-btn.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+.page-btn:disabled { opacity:.42; cursor:not-allowed; }
+.page-ellipsis { color:var(--muted); padding:0 4px; font-size:.9rem; }
+.scroll-top-btn { position:fixed; right:20px; bottom:24px; width:44px; height:44px; border-radius:999px; background:var(--accent); color:#fff; border:none; font-size:1.1rem; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,.35); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:990; }
+.scroll-top-btn.show { opacity:1; pointer-events:auto; }
+.scroll-top-btn:hover { transform:translateY(-2px); background:var(--accent-hover); }
+h1 { margin-top:6px; font-size:1.68rem; line-height:1.35; }
+h2 { margin-top:1.8em; font-size:1.24rem; border-left:4px solid var(--accent); padding-left:10px; }
+.post-card h2 { margin:4px 0 8px; border-left:none; padding-left:0; font-size:1.16rem; line-height:1.4; }
+.meta { color:var(--muted); font-size:.84rem; margin-bottom:8px; }
+.tags { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+.tag { background:var(--tag-bg); color:var(--tag-text); font-size:.78rem; padding:3px 10px; border-radius:999px; }
+.ad-box { margin:22px 0; padding:12px; text-align:center; background:var(--card-alt); border-radius:10px; }
+.dynamic-banner-box { margin:20px 0; padding:18px; background:var(--card); border:1px solid var(--aff-border); border-radius:14px; text-align:center; }
+.dynamic-banner-stage { position:relative; width:100%; overflow:hidden; margin:10px 0; background:#ffffff; border-radius:8px; text-align:center; }
+.dynamic-banner-inner { display:block; margin:0 auto; transform-origin:top left; }
+.dynamic-banner-fallback { padding:16px 12px; background:var(--aff-bg); border-radius:10px; text-align:center; }
+.dynamic-banner-inner iframe { display:block; border:0; }
+.top-aff-strip { margin:14px 0 18px; padding:12px 15px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:11px; }
+.top-aff-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.top-aff-text { font-size:.9rem; font-weight:700; color:var(--text); }
+.top-aff-btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-size:.82rem; font-weight:700; padding:6px 13px; border-radius:8px; white-space:nowrap; }
+.top-aff-btn:hover { background:var(--accent-hover); }
+.top-aff-ftc { margin-top:6px; font-size:.72rem; color:var(--muted); }
+.affiliate-card { margin:22px 0; padding:22px; background:var(--aff-bg); border:1px solid var(--aff-border); border-radius:14px; }
+.extra-partners-box { margin:18px 0; padding:16px; background:var(--card-alt); border:1px solid var(--border); border-radius:14px; }
+.extra-partners-head { font-size:.92rem; font-weight:700; color:var(--text); margin-bottom:10px; }
+.extra-partners-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
+.partner-mini-card { display:flex; flex-direction:column; gap:6px; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); transition:border-color .15s; }
+.partner-mini-card:hover { border-color:var(--accent); }
+.partner-mini-badge { align-self:flex-start; font-size:.72rem; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--cat-bg); color:var(--cat-text); }
+.partner-mini-title { font-size:.88rem; font-weight:600; line-height:1.4; color:var(--text); }
+.partner-mini-cta { font-size:.8rem; font-weight:700; color:var(--accent); margin-top:auto; }
+.partner-banner-link { display:block; text-decoration:none; }
+.partner-banner-img { width:100%; height:auto; max-height:260px; object-fit:contain; border-radius:10px; margin-bottom:12px; display:block; background:#fff; }
+.partner-banner-img.compact { width:100%; height:130px; object-fit:contain; border-radius:8px; margin-bottom:6px; background:#fff; }
+.partner-visual-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-radius:10px; color:#fff; margin-bottom:12px; text-align:left; }
+.partner-visual-banner.compact { padding:11px 13px; border-radius:8px; margin-bottom:6px; }
+.pv-left { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.pv-tag { font-size:.68rem; font-weight:800; letter-spacing:.05em; opacity:.88; text-transform:uppercase; }
+.pv-sub { font-size:.94rem; font-weight:700; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.partner-visual-banner.compact .pv-sub { font-size:.82rem; }
+.pv-icon { font-size:1.75rem; flex-shrink:0; }
+.partner-visual-banner.compact .pv-icon { font-size:1.35rem; }
+.affiliate-badge { display:inline-block; background:var(--accent); color:#fff; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:6px; margin-bottom:8px; }
+.cta-btn { display:inline-block; margin-top:8px; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:11px 18px; border-radius:10px; }
+.cta-btn:hover { background:var(--accent-hover); }
+.ftc-note { margin-top:12px; font-size:.78rem; color:var(--muted); }
+.source-box { margin-top:24px; padding-top:14px; border-top:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+.source-box a { color:var(--accent); }
+.related-box h3 { margin:0 0 12px; font-size:1.05rem; }
+.related-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.related-list a { display:block; padding:10px 12px; border:1px solid var(--border); border-radius:10px; text-decoration:none; color:var(--text); font-weight:500; }
+.related-list a:hover { border-color:var(--accent); color:var(--accent); background:var(--card-alt); }
+footer { text-align:center; color:var(--muted); font-size:.85rem; padding:28px 16px; border-top:1px solid var(--border); }
+footer a { color:var(--muted); }</style>
+  
+</head>
+<body>
+  <div id="progressBar" class="progress-bar"></div>
+  <header>
+    <div class="wrap header-row">
+      <a href="../index.html">오늘의 품절·실전꿀팁 포털</a>
+      <div class="header-actions">
+        <a class="home-pill" href="../index.html">🔍 전체 목록</a>
+        <button id="themeToggle" class="theme-btn" type="button">🌙 다크</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <article id="postMeta" data-slug="20261209-161125-post-58859" data-title="그림 1장 넣자 5분 만에 게임 뚝딱? 구글 &#x27;필로포트&#x27; 공개에 인디 개발사 비상">
+      <div class="card-top">
+        <span class="cat-badge">게임·버튜버·스트리머</span>
+        <div class="font-controls" aria-label="글자 크기 조절">
+          <button id="fontDownBtn" class="font-btn" type="button">가-</button>
+          <button id="fontUpBtn" class="font-btn" type="button">가+</button>
+        </div>
+      </div>
+      <h1>그림 1장 넣자 5분 만에 게임 뚝딱? 구글 &#x27;필로포트&#x27; 공개에 인디 개발사 비상</h1>
+      <div class="meta">발행일: 2026-12-09 · ⏱ 약 6분 소요</div>
+      <div class="tags"><span class="tag">#구글필로포트</span><span class="tag">#게임AI</span><span class="tag">#인디게임개발</span><span class="tag">#생성형AI</span><span class="tag">#게임제작</span></div>
+      <figure class="post-hero">
+      <img src="../images/20261209-161125-post-58859.svg"
+           alt="그림 1장 넣자 5분 만에 게임 뚝딱? 구글 &#x27;필로포트&#x27; 공개에 인디 개발사 비상"
+           loading="eager"
+           onerror="this.onerror=null;this.src='../images/20261209-161125-post-58859.svg';">
+      <figcaption>오늘의 품절·실전꿀팁 포털 자체 제작 요약 카드</figcaption>
+    </figure>
+      <div class="tldr-box"><div class="tldr-title">⚡ 바쁜 분들을 위한 3줄 핵심 요약</div><ul><li>구글이 이미지 한 장을 해석해 2D/3D 게임 로직과 자산을 생성하는 AI 툴 &#x27;필로포트(Philoport)&#x27;를 전격 공개했습니다.</li><li>기획·아트·프로그래밍에 소요되던 초기 개발 시간과 비용을 최대 80~90%까지 단축할 수 있는 게임 체인저로 평가받습니다.</li><li>다만 복잡한 물리 엔진 제어 한계와 저작권 문제 등 실무 적용 시 반드시 체크해야 할 예외 요소가 존재합니다.</li></ul></div>
+      <aside class="top-aff-strip" aria-label="추천 혜택 바로가기">
+      <div class="top-aff-row">
+        <span class="top-aff-text">🎮 게이밍 기어·방송 장비 &amp; 인기 굿즈 특가 모음</span>
+        <a class="top-aff-btn" href="https://link.coupang.com/a/jjfTsBiEBo" target="_blank" rel="noopener noreferrer nofollow sponsored">특가 보기 →</a>
+      </div>
+      <div class="top-aff-ftc">※ 이 포스팅은 쿠팡 파트너스·텐핑·애드픽 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</div>
+    </aside>
+      <nav class="toc-box" aria-label="글 목차">
+      <div class="toc-title">📑 이 글의 목차 (클릭 시 바로 이동)</div>
+      <ol><li><a href="#sec-1">1. &#x27;그림 한 장&#x27;이 몰고 온 개발 파괴: 구글 &#x27;필로포트(Philoport)&#x27;의 등장 배경</a></li><li><a href="#sec-2">2. 기존 개발 방식 vs 구글 필로포트 비교 분석</a></li><li><a href="#sec-3">3. 초보자도 바로 따라는 3단계 실전 게임 생성 절차</a></li><li><a href="#sec-4">4. 전문가가 경고하는 필로포트의 3가지 함정과 한계</a></li><li><a href="#sec-5">5. 자주 묻는 질문 (FAQ)</a></li></ol>
+    </nav>
+      
+      <div class="content"><h2 id="sec-1">1. '그림 한 장'이 몰고 온 개발 파괴: 구글 '필로포트(Philoport)'의 등장 배경</h2><p>글로벌 IT 공룡 구글이 다시 한번 생성형 AI 생태계에 강력한 던지기를 시도했습니다. 최근 공개된 <strong>'필로포트(Philoport)'</strong>는 단순히 아름다운 2D 이미지를 그려주는 차원을 넘어, <strong>개발자가 입력한 한 장의 컨셉 아트 스케치나 렌더링 이미지를 실시간 플레이가 가능한 게임 환경으로 변환</strong>해 주는 혁신적 AI 솔루션입니다.</p><p>기존 게임 개발 프로세스에서는 원화가가 렌더링한 컨셉 아트를 기반으로 3D 모델러가 기하학 구조를 잡고, 레벨 디자이너가 맵을 배치하며, 프로그래머가 C#이나 C++ 코드 노드를 작성해야 했습니다. 이 과정에 최소 수개월의 기간과 수 천만 원의 기회비용이 소요되었습니다. 구글 필로포트는 컴퓨터 비전(Computer Vision) 분석 기술과 멀티모달 LLM 기술을 결합하여, 이미지 내 원경·중경·근경 레이어 구분, 이동 가능 영역(NavMesh) 판별, 상호작용 객체 정의까지 불과 수분 만에 자동화해 냅니다.</p><h2 id="sec-2">2. 기존 개발 방식 vs 구글 필로포트 비교 분석</h2><p>필로포트의 파격적인 생산성은 기존 개발 프레임워크와 비교할 때 더욱 명확히 드러납니다. 인디 개발진과 소규모 스튜디오 관점에서의 유불리를 아래 비교표로 확인해 보겠습니다.</p><table><thead><tr><th>구분</th><th>기존 언리얼/유니티 파이프라인</th><th>미드저니 + 코파일럿 조합</th><th>구글 필로포트 (Philoport)</th></tr></thead><tbody><tr><td><strong>프로토타입 제작 기간</strong></td><td>평균 4주 ~ 12주</td><td>평균 1주 ~ 3주</td><td><strong>최소 5분 ~ 최대 3시간</strong></td></tr><tr><td><strong>초기 비용 (1인/소규모)</strong></td><td>고임금 개발 인력 필요 (고비용)</td><td>AI 구독료 + 인력 작업 (중비용)</td><td><strong>AI 서버 리소스 비용 (초저비용)</strong></td></tr><tr><td><strong>기술 장벽 (진입 요건)</strong></td><td>프로그래밍 및 그래픽 엔진 숙련도 필수</td><td>프롬프트 엔지니어링 및 코드 수정 능력 필요</td><td><strong>이미지 업로드 및 기본 설정만으로 가능</strong></td></tr><tr><td><strong>복잡한 로직 구현성</strong></td><td>매우 높음 (자유로운 커스텀)</td><td>높음 (코드 검증 필요)</td><td><strong>현재 초기 단계 (단순 로직 중심)</strong></td></tr></tbody></table><aside class="mid-related-box" aria-label="중간 추천 글"><div class="mid-related-title">📌 같이 읽으면 돈·시간 아끼는 핵심 글</div><ul class="mid-related-list"><li><a href="20261209-161022-post-28421.html">👉 내 세금으로 호화 관광? 선관위 6.8억 부당지급·부실 관리 &#x27;경악&#x27;</a></li><li><a href="20261209-160957-post-10724.html">👉 내일 당장 출근길 대란 터지나? 철도노사 극적 타협의 진실</a></li></ul></aside><h2 id="sec-3">3. 초보자도 바로 따라는 3단계 실전 게임 생성 절차</h2><p>필로포트를 활용하여 실제 플레이 가능한 샌드박스 프로토타입을 구축하는 실무 3단계 가이드는 다음과 같습니다.</p><ol><li><strong>1단계: 고해상도 시계성 이미지 준비 (이미지 파싱)</strong><br>배경, 캐릭터, 몬스터,障害物(장애물)의 경계가 명확히 구분되는 2D/3D 프레임 아트를 필로포트 입력창에 업로드합니다. 이때 텍스트 레이블이 없는 깨끗한 구성을 유지해야 AI 인식 정확도가 95% 이상으로 올라갑니다.</li><li><strong>2단계: 씬 딥스(Depth) 및 상호작용 레이어 자동 추출</strong><br>필로포트 엔진이 이미지를 분석하여 뎁스 맵(Depth Map)을 생성합니다. 사용자는 웹 대시보드에서 점프 가능 발판, 캐릭터 이동 가능 구역, 파괴 가능한 오브젝트를 마우스 클릭만으로 지정 및 수정합니다.</li><li><strong>3단계: 게임 메카닉 부여 및 WebGL/엔진 export</strong><br>'플랫포머', '탑다운 뷰', '퍼즐' 등 원하는 프리셋 메카닉을 적용한 뒤 최종 executable 파일이나 유니티(Unity) 패키지로 다운로드하여 구동합니다.</li></ol><h2 id="sec-4">4. 전문가가 경고하는 필로포트의 3가지 함정과 한계</h2><p>필로포트가 혁신적인 도구임은 분명하지만, 10년 차 IT 전문가 시각에서 볼 때 실전 상용화에는 다음과 같은 명확한 트레이드오프와 예외·함정이 존재하므로 주의해야 합니다.</p><ul><li><strong>첫째, 프레임 일관성(Visual Consistency)의 부재:</strong> 정지된 그림 1장에서 동적 3D 공간을 확장할 때, 구글 AI가 임의로 해석한 뒷면 디자인이나 사각지대 그래픽이 기괴하게 왜곡되는 현상이 나타날 수 있습니다.</li><li><strong>둘째, 복잡한 게임 물리 및 밸런싱의 한계:</strong> 다중 스킬 쿨타임, 복잡한 상성 계산, 60fps 이상의 정교한 히트박스 판정이 요구되는 액션 RPG 구현에는 아직 제약이 큽니다.</li><li><strong>셋째, 저작권 및 상업적 라이선스 이슈:</strong> 입력에 쓰인 원화 이미지가 타인의 학술·상업 작품과 유사할 경우, 필로포트가 생성한 출력물의 상업적 독점권 및 저작권 침해 분쟁 요소가 남아있습니다.</li></ul><h2 id="sec-5">5. 자주 묻는 질문 (FAQ)</h2><h3>Q1. 코딩을 전혀 모르는 비전공자도 필로포트로 게임을 만들어 출시할 수 있나요?</h3><p>네, 간단한 2D 플랫포머나 탐험형 퍼즐 게임은 코딩 한 줄 없이 완성할 수 있습니다. 다만 Google Play나 Steam에 유료 판매용 수준으로 고도화하려면 최소한의 플레이어 세이브 데이터 처리나 스크립트 수정 작업이 병행되어야 합니다.</p><h3>Q2. 유니티(Unity)나 언리얼 엔진(Unreal Engine)과의 연동이 가능한가요?</h3><p>가능합니다. 필로포트는 자체 실행 웹 환경 외에도 메시 데이터 및 씬 오프셋 정보를 FBX, OBJ 및 유니티 패키지 형태로 내보내는(Export) 기능을 지원하여 기존 프로 엔진에서의 재가공이 수월합니다.</p><h3>Q3. 기존 게임 아트 디자이너나 프로그래머들의 일자리가 대체되는 것 아닌가요?</h3><p>직군 자체가 사라지기보다는 업무 패러다임이 바뀝니다. 아티스트는 반복적인 도트/메시 작업 대신 '컨셉 디자인 기획'에 집중하고, 프로그래머는 단순 로직 작성에서 벗어나 'AI 데이터 구조 최적화 및 고난도 시스템 건축'으로 역할이 이동할 것입니다.</p><h3>Q4. 필로포트 사용 비용 및 요금제 체계는 어떻게 되나요?</h3><p>현재 공개된 베타 버전은 구글 개발자 콘솔 계정 연동 시 월 일정 횟수 무료 크레딧을 제공합니다. 추후 GPU 연산 파이프라인 사용량에 따라 렌더링 씬당 소액 차감되는 Pay-As-You-Go(사용량 기반) 모델이 적용될 예정입니다.</p></div>
+      <section class="quiz-box" aria-label="10초 자가진단"><div class="quiz-title">🎯 내 상황 10초 자가진단 (해당 항목을 눌러보세요)</div><div class="quiz-items"><button type="button" class="quiz-item"><span class="q-mark">☐</span><span>최근 1년 내 게임 개발이나 아이디어 프로토타이핑 과정에서 비용/시간 한계를 느낀 적이 있다.</span></button><button type="button" class="quiz-item"><span class="q-mark">☐</span><span>기획 아이디어는 있지만 3D 그래픽 모델링이나 프로그래밍 기술이 부족해 중도 포기한 경험이 있다.</span></button><button type="button" class="quiz-item"><span class="q-mark">☐</span><span>AI 도구를 활용해 신규 프로젝트 개발 기간을 최소 50% 이상 단축하고 싶다.</span></button></div><div id="quizResult" class="quiz-result"></div></section>
+      <section class="check-box"><div class="check-title">✅ 바로 실행하는 실전 체크리스트 (체크 시 자동 저장)</div><ul class="check-list"><li><label><input type="checkbox" data-key="20261209-161125-post-58859_0"><span>구글 AI 스튜디오 및 필로포트(Philoport) 공식 데모 접근 권한 신청하기</span></label></li><li><label><input type="checkbox" data-key="20261209-161125-post-58859_1"><span>경계선과 레이어가 명확히 구분된 테스트용 고해상도 2D/3D 컨셉 아트 1장 준비</span></label></li><li><label><input type="checkbox" data-key="20261209-161125-post-58859_2"><span>입력 이미지 내 저작권 침해 요소(타사 캐릭터, 상표 등) 사전 검증</span></label></li><li><label><input type="checkbox" data-key="20261209-161125-post-58859_3"><span>생성된 씬 데이터(Depth/Mesh)의 유니티/언리얼 파이프라인 호환성 테스트</span></label></li><li><label><input type="checkbox" data-key="20261209-161125-post-58859_4"><span>상업적 프로젝트 적용 전 구글 필로포트 API 이용약관 및 저작권 귀속 조항 확인</span></label></li></ul></section>
+      <section class="reaction-box" aria-label="독자 반응">
+      <div class="reaction-title">이 글이 도움이 되셨나요?</div>
+      <div class="reaction-btns">
+        <button type="button" class="react-btn" data-react="helpful">👍 도움됐어요</button>
+        <button type="button" class="react-btn" data-react="wow">🤯 놀라워요</button>
+        <button type="button" class="react-btn" data-react="saved">💸 아꼈어요</button>
+      </div>
+      <div id="reactionMsg" class="reaction-msg"></div>
+    </section>
+      <div class="share-bar">
+        <span style="font-size:.88rem;color:var(--muted);">도움이 되셨다면 지인에게 공유해 보세요!</span>
+        <button id="shareCopyBtn" class="share-btn" type="button">🔗 이 글 주소 복사하기</button>
+      </div>
+      <section class="dynamic-banner-box" id="coupangDynamicBox">
+      <div class="affiliate-badge">실시간 추천 상품</div>
+      <div class="dynamic-banner-stage" id="coupangBannerStage">
+        <div class="dynamic-banner-inner" id="coupangBannerInner"><script src="https://ads-partners.coupang.com/g.js"></script>
+<script>
+	new PartnersCoupang.G({"id":1063890,"template":"carousel","trackingCode":"AF5798841","subId":"datalayoi","width":"680","height":"140","tsource":""});
+</script></div>
+      </div>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스·텐핑·애드픽 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </section>
+    <script>
+    (function(){
+      var box = document.getElementById('coupangDynamicBox');
+      var stage = document.getElementById('coupangBannerStage');
+      var inner = document.getElementById('coupangBannerInner');
+      var fallbackUrl = "https://link.coupang.com/a/jjfTsBiEBo";
+      if (!box || !stage || !inner) return;
+      function showFallback(){
+        if (fallbackUrl) {
+          stage.style.height = 'auto';
+          stage.style.background = 'transparent';
+          stage.innerHTML = '<div class="dynamic-banner-fallback">'
+            + '<p style="margin:0 0 10px;font-size:.92rem;font-weight:700;color:var(--text);">🔥 지금 쿠팡에서 인기 많은 실시간 특가 · 로켓배송 상품 모아보기</p>'
+            + '<a class="affiliate-btn" href="' + fallbackUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer sponsored">쿠팡 실시간 특가 확인하기 →</a>'
+            + '</div>';
+        } else {
+          box.style.display = 'none';
+        }
+      }
+      function fitBanner(){
+        var ifr = inner.querySelector('iframe');
+        if (!ifr) return false;
+        var sw = stage.clientWidth || box.clientWidth || 320;
+        var rawW = String(ifr.getAttribute('width') || ifr.style.width || '').trim();
+        var rawH = String(ifr.getAttribute('height') || ifr.style.height || '').trim();
+        if (rawW.indexOf('%') !== -1) {
+          inner.style.width = '100%';
+          inner.style.margin = '0 auto';
+          inner.style.transform = 'none';
+          stage.style.height = 'auto';
+          return true;
+        }
+        var iw = /^\d+(px)?$/i.test(rawW) ? parseInt(rawW, 10) : (ifr.offsetWidth > 150 ? ifr.offsetWidth : 680);
+        var ih = /^\d+(px)?$/i.test(rawH) ? parseInt(rawH, 10) : (ifr.offsetHeight > 40 ? ifr.offsetHeight : 140);
+        if (sw < iw) {
+          var scale = sw / iw;
+          inner.style.width = iw + 'px';
+          inner.style.margin = '0';
+          inner.style.transform = 'scale(' + scale.toFixed(4) + ')';
+          inner.style.transformOrigin = 'top left';
+          stage.style.height = Math.ceil(ih * scale) + 'px';
+        } else {
+          inner.style.width = iw + 'px';
+          inner.style.margin = '0 auto';
+          inner.style.transform = 'none';
+          stage.style.height = 'auto';
+        }
+        return true;
+      }
+      if (typeof MutationObserver !== 'undefined') {
+        var obs = new MutationObserver(function(){ fitBanner(); });
+        obs.observe(inner, { childList: true, subtree: true });
+      }
+      var tries = 0;
+      var timer = setInterval(function(){
+        tries++;
+        if (fitBanner()) {
+          clearInterval(timer);
+        } else if (tries > 30) {
+          clearInterval(timer);
+          showFallback();
+        }
+      }, 250);
+      window.addEventListener('resize', fitBanner);
+    })();
+    </script>
+      <aside class="affiliate-card">
+      <a class="partner-banner-link" href="https://link.coupang.com/a/jjfTsBiEBo" target="_blank" rel="noopener noreferrer nofollow sponsored"><div class="partner-visual-banner" style="background:linear-gradient(135deg,#f97316,#e11d48);" aria-hidden="true">  <div class="pv-left">    <span class="pv-tag">COUPANG PARTNERS</span>    <strong class="pv-sub">오늘의 실시간 타임특가 · 골드박스</strong>  </div>  <span class="pv-icon">⚡</span></div></a>
+      <div class="affiliate-badge">맞춤 추천 특가</div>
+      <h3>🎮 게이밍 기어·방송 장비 &amp; 인기 굿즈 특가 모음</h3>
+      <p>게이밍 키보드·마우스·헤드셋·마이크 등 인기 장비와 굿즈 할인 혜택을 확인해 보세요.</p>
+      <a class="cta-btn" href="https://link.coupang.com/a/jjfTsBiEBo" target="_blank" rel="noopener noreferrer nofollow sponsored">
+        최저가 및 상세 후기 확인하기 →
+      </a>
+      
+    </aside>
+      <aside class="extra-partners-box" aria-label="함께 확인하는 파트너 혜택">
+      <div class="extra-partners-head">📌 함께 챙기면 좋은 파트너 혜택</div>
+      <div class="extra-partners-grid"><a class="partner-mini-card" href="https://iryan.kr/t8hhcbkr2f" target="_blank" rel="noopener noreferrer nofollow sponsored"><div class="partner-visual-banner compact" style="background:linear-gradient(135deg,#2563eb,#4f46e5);" aria-hidden="true">  <div class="pv-left">    <span class="pv-tag">TENPING PARTNER</span>    <strong class="pv-sub">S급 자급제·중고폰 최저가 &amp; 리뷰 네이버페</strong>  </div>  <span class="pv-icon">📱</span></div><span class="partner-mini-badge">텐핑</span><span class="partner-mini-title">📱 S급 자급제·중고폰 최저가 &amp; 리뷰 네이버페이 혜택</span><span class="partner-mini-cta">최저가 기기 보러가기 →</span></a><a class="partner-mini-card" href="https://bitl.bz/5NdATg" target="_blank" rel="noopener noreferrer nofollow sponsored"><div class="partner-visual-banner compact" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);" aria-hidden="true">  <div class="pv-left">    <span class="pv-tag">ADPICK SPECIAL</span>    <strong class="pv-sub">✨ 인기 패션·뷰티 가성비 아이템 특가 모음</strong>  </div>  <span class="pv-icon">🛍️</span></div><span class="partner-mini-badge">애드픽</span><span class="partner-mini-title">✨ 인기 패션·뷰티 가성비 아이템 특가 모음</span><span class="partner-mini-cta">할인 상품 보러가기 →</span></a></div>
+      <p class="ftc-note">이 포스팅은 쿠팡 파트너스·텐핑·애드픽 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </aside>
+      <div class="source-box">
+        참고 원문: <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTFBOOVpveFFOOWR0RDBnenhNYnQ2Y0MwLUNXMkVnQWxrdmhHMG9GalFvUjJYZ2k1dzhvUGptbEVTTmEwLUpIT3Z3SkhTRjJZTVp3T0RKRHdFVk5UaGIxWWc?oc=5" target="_blank" rel="noopener noreferrer">그림 한 장으로 만드는 게임, 구글 AI툴 &#x27;필로포트&#x27; 공개 - 인벤</a>
+      </div>
+    </article>
+    <nav class="post-nav" aria-label="이전 글 및 추천 글"><a href="20261209-161022-post-28421.html"><small>⬅️ 바로 이전 실전 글</small><strong>내 세금으로 호화 관광? 선관위 6.8억 부당지급·부실 관리 &#x27;경악&#x27;</strong></a><a href="20261209-160957-post-10724.html"><small>➡️ 추천 이어보기</small><strong>내일 당장 출근길 대란 터지나? 철도노사 극적 타협의 진실</strong></a></nav>
+    <section class="related-box">
+      <h3>함께 보면 좋은 최신 실전 글</h3>
+      <ul class="related-list"><li><a href="20261209-161022-post-28421.html"><span class="cat-badge" style="margin-right:8px;">취업·자격증·지원금</span>내 세금으로 호화 관광? 선관위 6.8억 부당지급·부실 관리 &#x27;경악&#x27;</a></li><li><a href="20261209-160957-post-10724.html"><span class="cat-badge" style="margin-right:8px;">경제·핫이슈</span>내일 당장 출근길 대란 터지나? 철도노사 극적 타협의 진실</a></li><li><a href="20261209-160939-post-78560.html"><span class="cat-badge" style="margin-right:8px;">실시간·이슈</span>&#x27;연기는 무대에서만?&#x27; 한준호 청문회 앞두고 터진 스펙 논란의 진실</a></li><li><a href="20261209-160857-post-88073.html"><span class="cat-badge" style="margin-right:8px;">실시간·이슈</span>사법부 마비 직전? &#x27;조희대 탄핵&#x27; 강행 시 벌어질 충격 시나리오</a></li><li><a href="20261209-111032-post-24849.html"><span class="cat-badge" style="margin-right:8px;">뷰티·헬스</span>안 먹으면 손해라더니…먹는 임신중지약 허가, 의료계가 경악한 진짜 이유</a></li></ul>
+    </section>
+  </main>
+  <aside id="floatingNextBox" class="floating-next" aria-label="다음 추천 글">
+          <div class="floating-next-head">
+            <span>🔥 이어서 볼 추천 글</span>
+            <button id="floatingCloseBtn" class="floating-close" type="button" aria-label="닫기">×</button>
+          </div>
+          <a href="20261209-161022-post-28421.html">내 세금으로 호화 관광? 선관위 6.8억 부당지급·부실 관리 &#x27;경악&#x27; →</a>
+        </aside>
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="맨 위로 이동">⬆</button>
+  <footer>© 2026 오늘의 품절·실전꿀팁 포털 · <a href="../about.html">소개</a> · <a href="../privacy.html">개인정보처리방침</a> · <a href="../contact.html">문의</a></footer>
+  <script>(function() {
+  var btn = document.getElementById('themeToggle');
+  if (btn) {
+    function sync() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+      btn.setAttribute('aria-label', isDark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    }
+    btn.addEventListener('click', function() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('auto_blog_theme_v1', 'light'); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        try { localStorage.setItem('auto_blog_theme_v1', 'dark'); } catch (e) {}
+      }
+      sync();
+    });
+    sync();
+  }
+
+  var topBtn = document.getElementById('scrollTopBtn');
+  if (topBtn) {
+    window.addEventListener('scroll', function() {
+      topBtn.classList.toggle('show', window.scrollY > 360);
+    });
+    topBtn.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();</script>
+  <script>(function() {
+  const bar = document.getElementById('progressBar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+    if (bar) bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  });
+
+  try {
+    const meta = document.getElementById('postMeta');
+    if (meta) {
+      const slug = meta.dataset.slug;
+      const title = meta.dataset.title;
+      const key = 'auto_blog_recent_v1';
+      let list = JSON.parse(localStorage.getItem(key) || '[]').filter(x => x.slug !== slug);
+      list.unshift({ slug, title });
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 6)));
+    }
+  } catch {}
+
+  const boxes = Array.from(document.querySelectorAll('.check-list input[type="checkbox"]'));
+  boxes.forEach(cb => {
+    const key = 'chk_' + cb.dataset.key;
+    try {
+      if (localStorage.getItem(key) === '1') {
+        cb.checked = true;
+        cb.closest('label').classList.add('done');
+      }
+    } catch {}
+    cb.addEventListener('change', () => {
+      cb.closest('label').classList.toggle('done', cb.checked);
+      try { localStorage.setItem(key, cb.checked ? '1' : '0'); } catch {}
+    });
+  });
+
+  let fontScale = 1.0;
+  try {
+    const savedScale = parseFloat(localStorage.getItem('auto_blog_font_scale_v1') || '1');
+    if (savedScale >= 0.85 && savedScale <= 1.35) fontScale = savedScale;
+  } catch {}
+  function applyFontScale() {
+    document.documentElement.style.setProperty('--post-font-size', fontScale.toFixed(2) + 'rem');
+    try { localStorage.setItem('auto_blog_font_scale_v1', fontScale.toFixed(2)); } catch {}
+  }
+  applyFontScale();
+  document.getElementById('fontDownBtn')?.addEventListener('click', () => {
+    fontScale = Math.max(0.85, fontScale - 0.08);
+    applyFontScale();
+  });
+  document.getElementById('fontUpBtn')?.addEventListener('click', () => {
+    fontScale = Math.min(1.32, fontScale + 0.08);
+    applyFontScale();
+  });
+
+  const quizBtns = Array.from(document.querySelectorAll('.quiz-item'));
+  const quizOut = document.getElementById('quizResult');
+  if (quizBtns.length && quizOut) {
+    const slug = document.getElementById('postMeta')?.dataset.slug || 'post';
+    const qKey = 'quiz_' + slug;
+    let selected = [];
+    try { selected = JSON.parse(localStorage.getItem(qKey) || '[]'); } catch {}
+    function updateQuizUI() {
+      let count = 0;
+      quizBtns.forEach((b, idx) => {
+        const on = selected.includes(idx);
+        b.classList.toggle('active', on);
+        b.querySelector('.q-mark').textContent = on ? '☑' : '☐';
+        if (on) count++;
+      });
+      if (count === 0) quizOut.textContent = '해당되는 항목을 눌러보시면 바로 맞춤 결과를 알려드립니다.';
+      else if (count === 1) quizOut.textContent = '💡 관심 대상입니다! 아래 핵심 비교표와 주의사항을 꼭 확인해 보세요.';
+      else quizOut.textContent = '🔥 적극 추천 대상입니다! 지금 바로 아래 체크리스트대로 실행하시면 큰 도움이 됩니다.';
+    }
+    quizBtns.forEach((b, idx) => {
+      b.addEventListener('click', () => {
+        if (selected.includes(idx)) selected = selected.filter(x => x !== idx);
+        else selected.push(idx);
+        try { localStorage.setItem(qKey, JSON.stringify(selected)); } catch {}
+        updateQuizUI();
+      });
+    });
+    updateQuizUI();
+  }
+
+  const reactBtns = Array.from(document.querySelectorAll('.react-btn'));
+  const reactMsg = document.getElementById('reactionMsg');
+  if (reactBtns.length && reactMsg) {
+    const slug = document.getElementById('postMeta')?.dataset.slug || 'post';
+    const rKey = 'react_' + slug;
+    function syncReact(val) {
+      reactBtns.forEach(b => b.classList.toggle('active', b.dataset.react === val));
+      if (val) reactMsg.textContent = '소중한 반응 감사합니다! 아래 관련 글도 함께 확인해 보세요.';
+    }
+    try { syncReact(localStorage.getItem(rKey) || ''); } catch {}
+    reactBtns.forEach(b => {
+      b.addEventListener('click', () => {
+        const val = b.dataset.react || '';
+        try { localStorage.setItem(rKey, val); } catch {}
+        syncReact(val);
+      });
+    });
+  }
+
+  const floatBox = document.getElementById('floatingNextBox');
+  const floatClose = document.getElementById('floatingCloseBtn');
+  if (floatBox) {
+    let dismissed = false;
+    floatClose?.addEventListener('click', () => {
+      dismissed = true;
+      floatBox.classList.remove('show');
+    });
+    window.addEventListener('scroll', () => {
+      if (dismissed) return;
+      const h = document.documentElement;
+      const ratio = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+      floatBox.classList.toggle('show', ratio >= 0.72);
+    });
+  }
+
+  const shareBtn = document.getElementById('shareCopyBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+        } else {
+          const tmp = document.createElement('input');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        shareBtn.textContent = '✅ 주소 복사 완료!';
+        setTimeout(() => { shareBtn.textContent = '🔗 이 글 주소 복사하기'; }, 2000);
+      } catch {
+        shareBtn.textContent = '주소창 링크를 복사해 주세요';
+      }
+    });
+  }
+})();</script>
+</body>
+</html>
