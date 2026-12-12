@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="28" fill="url(#bg)"/>
+  <circle cx="1070" cy="110" r="210" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="980" cy="540" r="160" fill="#ffffff" fill-opacity="0.06"/>
+  <rect x="72" y="76" width="280" height="52" rx="26" fill="#ffffff" fill-opacity="0.18"/>
+  <text x="100" y="111" fill="#ffffff" font-size="24" font-weight="700"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">🔥 실시간·이슈</text>
+  <text x="72" y="245" fill="#ffffff" font-size="44" font-weight="800" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">안 나가면 수십만 원 날린다? 강원</text><text x="72" y="307" fill="#ffffff" font-size="44" font-weight="800" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">산간 30cm 폭설·남부 비상</text>
+  <text x="72" y="485" fill="#e2e8f0" font-size="24" font-weight="500"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">#강원산간폭설  #날씨예보  #기상특보</text>
+  <line x1="72" y1="528" x2="1128" y2="528" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="72" y="572" fill="#f8fafc" font-size="22" font-weight="600"
+        font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif">오늘의 품절·실전꿀팁 포털</text>
+</svg>
